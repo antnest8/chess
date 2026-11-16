@@ -86,7 +86,7 @@ public class GameClient {
             return "Server Unresponsive: Logout failed.";
         } catch(ResponseException e){
             forceExit();
-            return "Critical Error: Client exiting...";
+            return "Fatal Client Error: Client exiting...";
         }
 
         return "Logged out succesfully!";
@@ -94,6 +94,7 @@ public class GameClient {
 
     private void forceExit(){
         authorized = false;
+        running = false;
     }
 
     private String unauthOptions(){
