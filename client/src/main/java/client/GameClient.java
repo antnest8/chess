@@ -205,14 +205,19 @@ public class GameClient {
             if(!"WHITE".equalsIgnoreCase(lineOps[2]) && !"BLACK".equalsIgnoreCase(lineOps[2])){
                 return "Unable to parse " + lineOps[2] + " as WHITE or BLACK. Please try again.";
             }
+
             facade.joinGame(auth, Integer.parseInt(lineOps[1]), lineOps[2].toUpperCase());
             return "Game joined! (note: use 'observe' to see board for now)";
         } catch(UnauthorizedError e){
             authorized = false;
             auth = null;
             return "Unauthorized! Re-login please";
+
         } catch(GameNotFoundError e){
             return "Game not found! Please use the correct ID (i.e 'list')";
+
+        } catch(NameTakenError e){
+            return "Player color already taken. Please check available spaces with 'list'.";
         }catch(ServerError e){
             return "Unknown Server Error: Try again or check connection";
         } catch(ResponseException e){

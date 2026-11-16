@@ -1,9 +1,6 @@
 package client;
 
-import client.exceptions.NameTakenError;
-import client.exceptions.ResponseException;
-import client.exceptions.ServerError;
-import client.exceptions.UnauthorizedError;
+import client.exceptions.*;
 import com.google.gson.Gson;
 import model.*;
 
@@ -52,9 +49,11 @@ public class ServerFacade {
     }
 
     public void joinGame(AuthData auth, int gameID, String color) throws ResponseException{
+
         handleResponse(sendRequest(
                 buildRequest("PUT", "/game", Map.of("playerColor", color, "gameID", gameID), auth.authToken()))
                 , null);
+
 
     }
 
@@ -95,6 +94,8 @@ public class ServerFacade {
                 throw new UnauthorizedError("Unauthorized");
             } else if (status == 403) {
                 throw new NameTakenError("Name already taken");
+            } else if(status == 400){
+                throw new GameNotFoundError("Game not found");
             } else {
                 throw new ResponseException("Unknown Client Error");
             }
