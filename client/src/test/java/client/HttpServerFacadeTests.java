@@ -1,6 +1,6 @@
 package client;
 
-import Networking.ServerFacade;
+import Networking.HttpServerFacade;
 import chess.ChessGame;
 import client.exceptions.ResponseException;
 import model.*;
@@ -10,10 +10,10 @@ import server.Server;
 
 
 
-public class ServerFacadeTests {
+public class HttpServerFacadeTests {
 
     private static Server server;
-    private static ServerFacade facade;
+    private static HttpServerFacade facade;
     private static UserData normUser;
 
     @BeforeAll
@@ -21,7 +21,7 @@ public class ServerFacadeTests {
         server = new Server();
         var port = server.run(0);
         System.out.println("Started test HTTP server on " + port);
-        facade = new ServerFacade("http://localhost:" + port);
+        facade = new HttpServerFacade("http://localhost:" + port);
         normUser = new UserData("newUser", "myPassword", "user@email.com");
     }
 

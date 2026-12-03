@@ -10,12 +10,12 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Map;
 
-public class ServerFacade implements Communicator{
+public class HttpServerFacade implements Communicator{
 
     private final HttpClient client = HttpClient.newHttpClient();
     private final String serverUrl;
 
-    public ServerFacade(String serverUrl){
+    public HttpServerFacade(String serverUrl){
         this.serverUrl = serverUrl;
     }
 
