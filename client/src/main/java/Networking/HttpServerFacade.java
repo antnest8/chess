@@ -3,6 +3,7 @@ package Networking;
 import client.exceptions.*;
 import com.google.gson.Gson;
 import model.*;
+import websocket.messages.ServerMessage;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -112,5 +113,8 @@ public class HttpServerFacade implements Communicator{
         return statusCode / 100 == 2;
     }
 
+    public void registerObserver(Observer obs){
+        obs.notify(new ServerMessage(ServerMessage.ServerMessageType.NO_SOCKET));
+    }
 
 }

@@ -22,4 +22,6 @@ public interface Communicator {
     public void createGame(AuthData auth, String gameName) throws ResponseException;
 
     public void joinGame(AuthData auth, int gameID, String color) throws ResponseException;
+
+    public void registerObserver(Observer obs);
 }

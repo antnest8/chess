@@ -6,8 +6,11 @@ import model.GameList;
 import model.LoginAttempt;
 import model.UserData;
 
+import java.util.ArrayList;
+
 public class WebSocketServerFacade implements Communicator{
     private final HttpServerFacade httpFacade;
+    private final ArrayList<Observer> registeredObservers = new ArrayList<>();
 
     public WebSocketServerFacade(String serverUrl){
         this.httpFacade = new HttpServerFacade(serverUrl);
@@ -39,5 +42,9 @@ public class WebSocketServerFacade implements Communicator{
 
     public void joinGame(AuthData auth, int gameID, String color) throws ResponseException{
         httpFacade.joinGame(auth, gameID, color);
+    }
+
+    public void registerObserver(Observer obs){
+        registeredObservers.add(obs);
     }
 }
