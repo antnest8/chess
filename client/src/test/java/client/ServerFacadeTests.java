@@ -1,5 +1,6 @@
 package client;
 
+import Networking.ServerFacade;
 import chess.ChessGame;
 import client.exceptions.ResponseException;
 import model.*;

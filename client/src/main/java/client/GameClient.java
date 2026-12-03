@@ -1,5 +1,6 @@
 package client;
 
+import Networking.ServerFacade;
 import client.exceptions.*;
 import model.*;
 import ui.BoardRenderer;

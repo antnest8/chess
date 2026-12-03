@@ -1,4 +1,4 @@
-package client;
+package Networking;
 
 import client.exceptions.*;
 import com.google.gson.Gson;
@@ -10,7 +10,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Map;
 
-public class ServerFacade {
+public class ServerFacade implements Communicator{
 
     private final HttpClient client = HttpClient.newHttpClient();
     private final String serverUrl;
