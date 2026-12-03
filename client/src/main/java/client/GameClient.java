@@ -1,6 +1,6 @@
 package client;
 
-import Networking.ServerFacade;
+import Networking.Communicator;
 import client.exceptions.*;
 import model.*;
 import ui.BoardRenderer;
@@ -16,11 +16,11 @@ public class GameClient {
     private AuthData auth = null;
 
     //attributes
-    private ServerFacade facade;
+    private final Communicator facade;
 
 
-    public GameClient(){
-        facade = new ServerFacade("http://localhost:" + 8080);
+    public GameClient(Communicator facade){
+        this.facade = facade;
         startRepl();
     }
 
