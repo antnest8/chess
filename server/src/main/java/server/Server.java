@@ -7,6 +7,7 @@ import dataaccess.exceptions.LoginIncorrect;
 import dataaccess.exceptions.UsernameTakenException;
 import io.javalin.*;
 import io.javalin.http.Context;
+import server.websocket.WebSocketHandler;
 import service.ChessService;
 
 
@@ -16,10 +17,11 @@ public class Server {
 
     private final Javalin javalin;
     private final ChessService service;
+    private final WebSocketHandler webSocketHandler;
 
     public Server() {
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
-
+        webSocketHandler = new WebSocketHandler();
         this.service = new ChessService();
 
         // Register your endpoints and exception handlers here.
@@ -30,6 +32,11 @@ public class Server {
                 .get("/game", this::listGames)
                 .post("/game", this::createGame)
                 .put("/game", this::joinGame)
+                .ws("/ws", (ws -> {
+                    ws.onConnect(webSocketHandler);
+                    ws.onMessage(webSocketHandler);
+                    ws.onClose(webSocketHandler);
+                }))
                 .exception(RuntimeException.class, this::runtimeHandler);
 
     }

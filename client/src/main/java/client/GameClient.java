@@ -23,6 +23,7 @@ public class GameClient implements Observer{
 
     public GameClient(Communicator facade){
         this.facade = facade;
+        facade.registerObserver(this);
         startRepl();
     }
 
@@ -34,7 +35,7 @@ public class GameClient implements Observer{
                 if(!authorized && !line.isBlank()){
                     String response = handleUnauthorized(line);
                     System.out.println(response);
-                } else if(authorized && !line.isBlank()){
+                }else if(authorized && !line.isBlank()){
                     String response = handleAuthorized(line);
                     System.out.println(response);
                 }
@@ -265,6 +266,6 @@ public class GameClient implements Observer{
 
 
     public void notify(ServerMessage message){
-        System.out.println("Received message"); //TODO: implement
+        System.out.println("Received message: " + message.getServerMessageType()); //TODO: implement
     }
 }
