@@ -1,15 +1,17 @@
 package client;
 
 import Networking.Communicator;
+import Networking.Observer;
 import client.exceptions.*;
 import model.*;
 import ui.BoardRenderer;
 import ui.EscapeSequences;
+import websocket.messages.ServerMessage;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
-public class GameClient {
+public class GameClient implements Observer{
     //state
     private boolean authorized = false;
     private boolean running = true;
@@ -259,5 +261,10 @@ public class GameClient {
             forceExit();
             return "Fatal Client Error: exiting...";
         }
+    }
+
+
+    public void notify(ServerMessage message){
+        System.out.println("Received message"); //TODO: implement
     }
 }
