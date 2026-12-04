@@ -1,5 +1,8 @@
 package service;
 
+import chess.ChessGame;
+import chess.ChessMove;
+import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import com.sun.jdi.InternalException;
 import dataaccess.*;
@@ -9,10 +12,7 @@ import dataaccess.sql.DBUserDAO;
 import dataaccess.exceptions.DataAccessException;
 import dataaccess.exceptions.GameSpaceTaken;
 import dataaccess.exceptions.LoginIncorrect;
-import model.AuthData;
-import model.GameData;
-import model.LoginAttempt;
-import model.UserData;
+import model.*;
 
 import java.util.Collection;
 import java.util.Map;
@@ -120,6 +120,19 @@ public class ChessService {
 
     public GameData getGame(String strGameID){
         return gameData.getGame(Integer.parseInt(strGameID));
+    }
+
+    public boolean makeMove(ChessMove move, GameData gameInfo){
+        try {
+            ChessGame gameObj = gameInfo.game().rehydrate();
+            gameObj.makeMove(move);
+
+            gameData.updateGame(new GameData(gameInfo.gameID(), gameInfo.whiteUsername(), gameInfo.blackUsername(),
+                    gameInfo.gameName(), SavedGame.save(gameObj)));
+            return true;
+        } catch (InvalidMoveException e) {
+            return false;
+        }
     }
 
 }

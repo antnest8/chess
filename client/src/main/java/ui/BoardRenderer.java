@@ -5,6 +5,7 @@ import chess.ChessGame;
 import chess.ChessPiece;
 import chess.ChessPosition;
 import model.GameData;
+import model.SavedGame;
 
 import java.util.Map;
 
@@ -47,7 +48,8 @@ public class BoardRenderer {
                 } else{
                     background = EscapeSequences.SET_BG_COLOR_BLACK;
                 }
-                ChessBoard boardObj = new ChessGame(gameInfo.game().currentTurn(), gameInfo.game().board()).getBoard();
+
+                ChessBoard boardObj = gameInfo.game().rehydrate().getBoard();
                 ChessPiece piece = boardObj.getPiece(new ChessPosition(j, i));
                 if(piece == null){
                     foreground = EscapeSequences.RESET_TEXT_COLOR;
