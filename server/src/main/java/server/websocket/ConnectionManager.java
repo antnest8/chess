@@ -20,22 +20,24 @@ import java.util.concurrent.ConcurrentHashMap;
  * Broadcasting is best effort: a failed connection is dropped and never stops the others.
  */
 public class ConnectionManager {
-    private final Map<String, ArrayList<Connection>> users = new ConcurrentHashMap<>();
+    private final Map<String, ArrayList<Connection>> games = new ConcurrentHashMap<>();
 
     public void add(Connection connection, String gameName) {
-        if(!users.containsKey(gameName)){
-            users.put(gameName, new ArrayList<>());
+        if(!games.containsKey(gameName)){
+            games.put(gameName, new ArrayList<>());
         }else {
-            users.get(gameName).add(connection);
+            games.get(gameName).add(connection);
         }
     }
 
 
     public void remove(Connection connection, String gameName) {
-        users.get(gameName).remove(connection);
+        games.get(gameName).remove(connection);
     }
 
-    //add a removeAll function for broken connections
+    public void removeAll(Connection connection){
+        //TODO: implement
+    }
 
     public void broadcastAll(String gameName, ServerMessage notification) {
         broadcastAll(gameName, null, notification);
@@ -43,7 +45,7 @@ public class ConnectionManager {
 
     public void broadcastAll(String gameName, Connection excludeConnection, ServerMessage notification) {
         String msg = new Gson().toJson(notification);
-        for (Connection connection : users.get(gameName)) {
+        for (Connection connection : games.get(gameName)) {
             if (connection.equals(excludeConnection)) {
                 continue;
             }
