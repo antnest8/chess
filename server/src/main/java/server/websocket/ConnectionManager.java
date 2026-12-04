@@ -1,10 +1,10 @@
 package server.websocket;
 
 import com.google.gson.Gson;
-import webSocketMessages.Notification;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -15,41 +15,46 @@ import java.util.concurrent.ConcurrentHashMap;
 
 
 /**
+ *
  * Tracks which visitor is on each connection and broadcasts notifications to them.
  * Broadcasting is best effort: a failed connection is dropped and never stops the others.
  */
 public class ConnectionManager {
-    private final Map<Connection, String> visitors = new ConcurrentHashMap<>();
+    private final Map<String, ArrayList<Connection>> users = new ConcurrentHashMap<>();
 
-    public void add(Connection connection, String visitorName) {
-        visitors.put(connection, visitorName);
+    public void add(Connection connection, String gameName) {
+        if(!users.containsKey(gameName)){
+            users.put(gameName, new ArrayList<>());
+        }else {
+            users.get(gameName).add(connection);
+        }
     }
 
-    /**
-     * @return the visitor's name, or null if the connection never entered
-     */
-    public String remove(Connection connection) {
-        return visitors.remove(connection);
+
+    public void remove(Connection connection, String gameName) {
+        users.get(gameName).remove(connection);
     }
 
-    public void broadcastAll(ServerMessage notification) {
-        broadcastAll(null, notification);
+    //add a removeAll function for broken connections
+
+    public void broadcastAll(String gameName, ServerMessage notification) {
+        broadcastAll(gameName, null, notification);
     }
 
-    public void broadcastAll(Connection excludeConnection, ServerMessage notification) {
+    public void broadcastAll(String gameName, Connection excludeConnection, ServerMessage notification) {
         String msg = new Gson().toJson(notification);
-        for (Connection connection : visitors.keySet()) {
+        for (Connection connection : users.get(gameName)) {
             if (connection.equals(excludeConnection)) {
                 continue;
             }
             if (!connection.isOpen()) {
-                visitors.remove(connection);
+                this.remove(connection, gameName);
                 continue;
             }
             try {
                 connection.send(msg);
             } catch (IOException ex) {
-                visitors.remove(connection);
+                this.remove(connection, gameName);
             }
         }
     }
