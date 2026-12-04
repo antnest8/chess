@@ -118,4 +118,8 @@ public class ChessService {
         }
     }
 
+    public GameData getGame(String strGameID){
+        return gameData.getGame(Integer.parseInt(strGameID));
+    }
+
 }
