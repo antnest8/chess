@@ -36,7 +36,9 @@ public class ConnectionManager {
     }
 
     public void removeAll(Connection connection){
-        //TODO: implement
+        for(ArrayList<Connection> connections : games.values()){
+            connections.remove(connection);
+        }
     }
 
     public void broadcastAll(String gameName, ServerMessage notification) {

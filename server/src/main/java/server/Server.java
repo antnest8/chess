@@ -29,7 +29,13 @@ public class Server {
                 .post("/user", this::register)
                 .post("/session", this::login)
                 .delete("/session", this::logout)
-                .get("/game", this::listGames)
+                .get("/game", ctx -> {
+                    if(ctx.queryParam("id") != null){
+                        getGame(ctx);
+                    }else{
+                        listGames(ctx);
+                    }
+                })
                 .post("/game", this::createGame)
                 .put("/game", this::joinGame)
                 .ws("/ws", (ws -> {
@@ -85,6 +91,7 @@ public class Server {
         }
 
     }
+
     private void listGames(Context ctx){
         if(authorized(ctx)){
             String res = new Gson().toJson(Map.of("games", service.listGames()));
@@ -92,6 +99,15 @@ public class Server {
             ctx.result(res);
         }
     }
+
+    private void getGame(Context ctx){
+        if(authorized(ctx)){
+            String res = new Gson().toJson(Map.of("game", service.getGame(ctx.queryParam("id"))));
+            ctx.contentType("application/json");
+            ctx.result(res);
+        }
+    }
+
     private void createGame(Context ctx){
         if(authorized(ctx)){
             try{
