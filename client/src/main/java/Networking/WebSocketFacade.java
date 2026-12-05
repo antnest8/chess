@@ -1,11 +1,9 @@
 package Networking;
 
+import client.exceptions.ResponseException;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import jakarta.websocket.ContainerProvider;
-import jakarta.websocket.DeploymentException;
-import jakarta.websocket.Session;
-import jakarta.websocket.WebSocketContainer;
+import jakarta.websocket.*;
 import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerLoadMessage;
 import websocket.messages.ServerMessage;
@@ -18,7 +16,7 @@ import java.util.ArrayList;
 
 import static com.google.gson.internal.bind.TypeAdapters.URI;
 
-public class WebSocketFacade {
+public class WebSocketFacade extends Endpoint {
     private final ArrayList<Observer> registeredObservers = new ArrayList<>();
     private final Session session;
 
@@ -40,7 +38,41 @@ public class WebSocketFacade {
         }
     }
 
+    @Override
+    public void onOpen(Session session, EndpointConfig endpointConfig){
+    }
 
+    public void connect() throws ResponseException {
+        try{
+
+        } catch(IOException ex){
+            throw new ResponseException("Game connection attempt failed");
+        }
+    }
+
+    public void leave() throws ResponseException{
+        try{
+
+        } catch(IOException ex){
+            throw new ResponseException("Game connection attempt failed");
+        }
+    }
+
+    public void resign() throws ResponseException{
+        try{
+
+        } catch(IOException ex){
+            throw new ResponseException("Game connection attempt failed");
+        }
+    }
+
+    public void makeMove()throws ResponseException{
+        try{
+
+        } catch(IOException ex){
+            throw new ResponseException("Game connection attempt failed");
+        }
+    }
 
     private void notifyAll(ServerMessage msg) {
         for (Observer obs : registeredObservers){
