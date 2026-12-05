@@ -40,7 +40,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     public void handleMessage(WsMessageContext ctx){
-        logger.info("Message Recieved.");
+        logger.fine("Message Recieved.");
         UserGameCommand command = unserializeCommand(ctx);
         SessionConnection connection = new SessionConnection(ctx.session);
 
@@ -135,6 +135,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         try {
             GameData game = service.getGame(command.getGameID());
             boolean res = service.makeMove(command.getMove(), game);
+            game = service.getGame(command.getGameID());
 
             if(!res){
                 sendError(connection, "invalid move");
@@ -147,9 +148,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
                 String checked = service.isChecked(game);
                 if(checked != null){
+                    logger.info(checked + " is in check");
                     //I probably need to send a message for check too
                     String checkmated = service.isInCheckmate(game);
                     if(checkmated != null){
+                        logger.info(checkmated + " is in checkmate");
                         String winner = checkmated.equals("BLACK") ?
                                 "WHITE" : "BLACK";
                         connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
