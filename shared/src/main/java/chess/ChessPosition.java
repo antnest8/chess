@@ -1,5 +1,6 @@
 package chess;
 
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -13,7 +14,6 @@ public class ChessPosition {
     private final int row;
     private final int col;
     private ChessPiece piece; //usually null
-    private final static char[] COLCHARS = {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'};
 
     public ChessPosition(int row, int col) {
         this.row = row;
@@ -29,7 +29,7 @@ public class ChessPosition {
     }
 
     public char getColLetter(){
-        return COLCHARS[col - 1];
+        return (char) ('a' - 1 + col);
     }
 
     /**
@@ -40,9 +40,29 @@ public class ChessPosition {
         return this.col;
     }
 
+
+    public boolean hasPiece() {
+        return piece != null;
+    }
+
+    public void addPiece(ChessPiece piece){
+        this.piece = piece;
+    }
+
+    public ChessPiece getPiece(){
+        return this.piece;
+    }
+
     @Override
     public String toString(){
-        return "Position=(" + getColLetter() + getRow() + ")";
+        return "" + getColLetter() + getRow();
+    }
+
+    public static ChessPosition fromString(String str){
+        if(str.length() != 2){
+            throw new IllegalArgumentException(str + " does not represent a chess position");
+        }
+        return new ChessPosition(Character.getNumericValue(str.charAt(1)), (str.charAt(0) - 'a' + 1));
     }
 
     @Override
@@ -62,15 +82,4 @@ public class ChessPosition {
         return 13 * Objects.hashCode(toString());
     }
 
-    public boolean hasPiece() {
-        return piece != null;
-    }
-
-    public void addPiece(ChessPiece piece){
-        this.piece = piece;
-    }
-
-    public ChessPiece getPiece(){
-        return this.piece;
-    }
 }

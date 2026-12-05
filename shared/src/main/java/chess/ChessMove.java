@@ -46,9 +46,13 @@ public class ChessMove {
         return promotionPiece;
     }
 
+    public static ChessMove fromString(String str){
+
+    }
+
     @Override
     public String toString(){
-        return "Move: " + getStartPosition() + "->" + getEndPosition() + "\nPromotion: " + promotionPiece;
+        return getStartPosition() + "->" + getEndPosition() + "\nPromotion: " + promotionPiece;
     }
 
     @Override
