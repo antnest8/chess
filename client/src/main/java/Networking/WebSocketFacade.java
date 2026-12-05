@@ -6,6 +6,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import jakarta.websocket.*;
 import websocket.commands.UserGameCommand;
+import websocket.commands.UserMoveCommand;
 import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerLoadMessage;
 import websocket.messages.ServerMessage;
@@ -73,6 +74,8 @@ public class WebSocketFacade extends Endpoint {
 
     public void makeMove(String authToken, int gameID, ChessMove move)throws ResponseException{
         try{
+            UserMoveCommand moveCommand = new UserMoveCommand(authToken, gameID, move);
+            session.getBasicRemote().sendText(new Gson().toJson(moveCommand));
 
         } catch(IOException ex){
             throw new ResponseException("Websocket Message failed to send: makeMove()");
