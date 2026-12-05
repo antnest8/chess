@@ -20,19 +20,19 @@ import java.util.concurrent.ConcurrentHashMap;
  * Broadcasting is best effort: a failed connection is dropped and never stops the others.
  */
 public class ConnectionManager {
-    private final Map<String, ArrayList<Connection>> games = new ConcurrentHashMap<>();
+    private final Map<Integer, ArrayList<Connection>> games = new ConcurrentHashMap<>();
 
-    public void add(Connection connection, String gameName) {
-        if(!games.containsKey(gameName)){
-            games.put(gameName, new ArrayList<>());
+    public void add(Connection connection, Integer gameID) {
+        if(!games.containsKey(gameID)){
+            games.put(gameID, new ArrayList<>());
         }else {
-            games.get(gameName).add(connection);
+            games.get(gameID).add(connection);
         }
     }
 
 
-    public void remove(Connection connection, String gameName) {
-        games.get(gameName).remove(connection);
+    public void remove(Connection connection, Integer gameID) {
+        games.get(gameID).remove(connection);
     }
 
     public void removeAll(Connection connection){
@@ -41,24 +41,24 @@ public class ConnectionManager {
         }
     }
 
-    public void broadcastAll(String gameName, ServerMessage notification) {
-        broadcastAll(gameName, null, notification);
+    public void broadcastAll(Integer gameID, ServerMessage notification) {
+        broadcastAll(gameID, null, notification);
     }
 
-    public void broadcastAll(String gameName, Connection excludeConnection, ServerMessage notification) {
+    public void broadcastAll(Integer gameID, Connection excludeConnection, ServerMessage notification) {
         String msg = new Gson().toJson(notification);
-        for (Connection connection : games.get(gameName)) {
+        for (Connection connection : games.get(gameID)) {
             if (connection.equals(excludeConnection)) {
                 continue;
             }
             if (!connection.isOpen()) {
-                this.remove(connection, gameName);
+                this.remove(connection, gameID);
                 continue;
             }
             try {
                 connection.send(msg);
             } catch (IOException ex) {
-                this.remove(connection, gameName);
+                this.remove(connection, gameID);
             }
         }
     }

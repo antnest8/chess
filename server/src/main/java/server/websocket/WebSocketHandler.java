@@ -2,7 +2,9 @@ package server.websocket;
 
 import com.google.gson.Gson;
 import io.javalin.websocket.*;
+import org.eclipse.jetty.server.Authentication;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ServerMessage;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
@@ -25,7 +27,29 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
 
-    private void parseCommand(UserGameCommand command, SessionConnection connection){
-        //TODO: Implement
+    private void parseCommand(UserGameCommand command, Connection connection){
+        switch(command.getCommandType()){
+            case CONNECT -> connect(connection, command);
+            case LEAVE -> leave(connection, command);
+            case RESIGN -> resign(connection, command);
+            case MAKE_MOVE -> makeMove(connection, command);
+        }
+    }
+
+    private void connect(Connection connection, UserGameCommand command){
+        connections.add(connection,command.getGameID());
+        connections.broadcastAll(command.getGameID(), new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME));
+    }
+
+    private void leave(Connection connection, UserGameCommand command){
+
+    }
+
+    private void resign(Connection connection, UserGameCommand command){
+
+    }
+
+    private void makeMove(Connection connection, UserGameCommand command){
+
     }
 }
