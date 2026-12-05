@@ -201,14 +201,15 @@ public class DBTests {
     @Order(13)
     @DisplayName("Game Update Test")
     public void gameUpdateTest(){
+
         Assertions.assertEquals(1, GAME_DAO.createGame("new_game"));
         Assertions.assertDoesNotThrow(()-> GAME_DAO.updateGame(
-                new GameData(1, "new_user", null, "new_game", null)
+                new GameData(1, "new_user", null, "new_game", GAME_START)
         ));
         Assertions.assertEquals(new GameData(1,"new_user",null,"new_game", GAME_START),
                 GAME_DAO.getGame(1));
         Assertions.assertDoesNotThrow(()-> GAME_DAO.updateGame(
-                new GameData(1, "new_user", "newer_user", "new_game", null)
+                new GameData(1, "new_user", "newer_user", "new_game", GAME_START)
         ));
         Assertions.assertEquals(
                 new GameData(1,"new_user","newer_user","new_game", GAME_START),

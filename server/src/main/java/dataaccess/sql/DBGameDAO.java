@@ -72,7 +72,7 @@ public class DBGameDAO implements GameDAO {
         try(var conn = DatabaseManager.getConnection()){
             try(var preppedState = conn.prepareStatement(
                     "SELECT game.white_user, game.black_user, game.name, game.running, gameobj.current_turn, gameobj.board" +
-                            "FROM game, gameobj WHERE game.id = ? AND gameobj.game_id = game.id;")){
+                            " FROM game, gameobj WHERE game.id = ? AND gameobj.game_id = game.id;")){
                 preppedState.setInt(1, gameID);
                 try(var rs = preppedState.executeQuery()){
                     if(rs.next()) {
@@ -118,7 +118,7 @@ public class DBGameDAO implements GameDAO {
     public Collection<GameData> listGames(){
         try(var conn = DatabaseManager.getConnection()){
             try(var preppedState = conn.prepareStatement(
-                    "SELECT game.id, game.white_user, game.black_user, game.name, gameobj.current_turn, gameobj.board" +
+                    "SELECT game.id, game.white_user, game.black_user, game.name, game.running, gameobj.current_turn, gameobj.board" +
                             " FROM game, gameobj WHERE gameobj.game_id = game.id AND game.running = TRUE;")){
                 try(var rs = preppedState.executeQuery()){
                     Collection<GameData> gameList = new ArrayList<GameData>();

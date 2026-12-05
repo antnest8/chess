@@ -6,4 +6,7 @@ public record GameData(int gameID, String whiteUsername, String blackUsername, S
             throw new BadDataRequest("gameData does not accept null for gameID or gameName");
         }
     }
+    public GameData(int gameID, String whiteUsername, String blackUsername, String gameName, SavedGame game){
+        this(gameID, whiteUsername, blackUsername, gameName, game, true);
+    }
 }
