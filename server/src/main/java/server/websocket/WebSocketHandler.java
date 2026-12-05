@@ -114,8 +114,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             GameData game = service.getGame(command.getGameID());
 
 
-            if(!command.getUsername().equalsIgnoreCase(game.blackUsername()) &&
-                    !command.getUsername().equalsIgnoreCase(game.whiteUsername())){
+            if(!service.isPlayer(command.getAuthToken(), command.getGameID())){
                 sendError(connection, "Observer cannot resign");
             }else {
 
@@ -132,38 +131,46 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void makeMove(Connection connection, UserMoveCommand command){
-        try {
-            GameData game = service.getGame(command.getGameID());
-            boolean res = service.makeMove(command.getMove(), game);
-            game = service.getGame(command.getGameID());
+        if(!service.isPlayer(command.getAuthToken(), command.getGameID())){
+            sendError(connection, "Observer cannot play.");
+        }else if(!service.isPlayersTurn(command.getAuthToken(), command.getGameID())){
+            sendError(connection, "Not your turn");
+        }else{
 
-            if(!res){
-                sendError(connection, "invalid move");
-            }else{
-                connections.broadcastAll(command.getGameID(), new ServerLoadMessage(
-                        game
-                )); //make sure this actually works and that I don't have to service.getGame() again
-                connections.broadcastAll(command.getGameID(), connection,
-                        new ServerNotificationMessage(command.getUsername() + " moved " + command.getMove()));
 
-                String checked = service.isChecked(game);
-                if(checked != null){
-                    logger.info(checked + " is in check");
-                    //I probably need to send a message for check too
-                    String checkmated = service.isInCheckmate(game);
-                    if(checkmated != null){
-                        logger.info(checkmated + " is in checkmate");
-                        String winner = checkmated.equals("BLACK") ?
-                                "WHITE" : "BLACK";
-                        connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
-                                checkmated + " is in checkmante!\n" + winner + " wins!"
-                        ));
+            try {
+                GameData game = service.getGame(command.getGameID());
+                boolean res = service.makeMove(command.getMove(), game);
+                game = service.getGame(command.getGameID());
+
+                if(!res){
+                    sendError(connection, "invalid move");
+                }else{
+                    connections.broadcastAll(command.getGameID(), new ServerLoadMessage(
+                            game
+                    )); //make sure this actually works and that I don't have to service.getGame() again
+                    connections.broadcastAll(command.getGameID(), connection,
+                            new ServerNotificationMessage(command.getUsername() + " moved " + command.getMove()));
+
+                    String checked = service.isChecked(game);
+                    if(checked != null){
+                        logger.info(checked + " is in check");
+                        //I probably need to send a message for check too
+                        String checkmated = service.isInCheckmate(game);
+                        if(checkmated != null){
+                            logger.info(checkmated + " is in checkmate");
+                            String winner = checkmated.equals("BLACK") ?
+                                    "WHITE" : "BLACK";
+                            connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
+                                    checkmated + " is in checkmante!\n" + winner + " wins!"
+                            ));
+                        }
                     }
                 }
-            }
 
-        } catch (DataAccessException e) {
-            sendError(connection, "Game Not Found");
+            } catch (DataAccessException e) {
+                sendError(connection, "Game Not Found");
+            }
         }
     }
 

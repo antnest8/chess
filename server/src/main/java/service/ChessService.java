@@ -174,5 +174,27 @@ public class ChessService {
         }
     }
 
+    public boolean isPlayer(String authToken, int gameID){
+        AuthData auth = authData.getAuth(authToken);
+        GameData game = gameData.getGame(gameID);
+
+        return auth.username().equals(game.blackUsername()) || auth.username().equals(game.whiteUsername());
+    }
+
+    public boolean isPlayersTurn(String authToken, int gameID){
+        AuthData auth = authData.getAuth(authToken);
+        GameData game = gameData.getGame(gameID);
+
+        //if player
+        if(auth.username().equals(game.blackUsername()) || auth.username().equals(game.whiteUsername())){
+
+            ChessGame.TeamColor playerColor = auth.username().equals(game.blackUsername()) ?
+                    ChessGame.TeamColor.BLACK : ChessGame.TeamColor.WHITE;
+            //and player's color is the current turn
+            return playerColor.equals(ChessGame.TeamColor.valueOf(game.game().currentTurn()));
+        }
+        return false;
+    }
+
 
 }
