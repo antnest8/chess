@@ -196,5 +196,9 @@ public class ChessService {
         return false;
     }
 
+    public void deleteGame(int gameID){
+        gameData.deleteGame(gameID);
+    }
+
 
 }

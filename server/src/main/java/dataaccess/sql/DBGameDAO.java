@@ -131,6 +131,23 @@ public class DBGameDAO implements GameDAO {
         }
     }
 
+    public void deleteGame(int gameID){
+        try(var conn = DatabaseManager.getConnection()){
+            try(var preppedState = conn.prepareStatement("DELETE game WHERE id=?")){
+
+                preppedState.setInt(1, gameID);
+                preppedState.executeUpdate();
+            }
+            try(var prepGameState = conn.prepareStatement("DELETE gameobj WHERE game_id=?")){
+
+                prepGameState.setInt(1, gameID);
+                prepGameState.executeUpdate();
+            }
+        }catch (DataAccessException | SQLException ex){
+            throw new InternalException("Error: internal game fetch error");
+        }
+    }
+
     public void clear(){
         try(var conn = DatabaseManager.getConnection()){
             try(var preppedState = conn.prepareStatement("TRUNCATE TABLE gameobj;"); var secondState =

@@ -35,4 +35,9 @@ public class MemoryGameDAO implements GameDAO{
         count = 0;
         data.clear();
     }
+
+    @Override
+    public void deleteGame(int gameID) {
+        data.remove(gameID);
+    }
 }
