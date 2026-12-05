@@ -13,6 +13,7 @@ import service.ChessService;
 
 
 import java.util.Map;
+import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -26,6 +27,11 @@ public class Server {
 
     public Server() {
         logger.setLevel(Level.INFO);
+
+        ConsoleHandler handler = new ConsoleHandler();
+        handler.setLevel(Level.ALL); //I'll just do this for now while debugging
+        logger.addHandler(handler);
+        logger.setUseParentHandlers(false);
 
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
         this.service = new ChessService();

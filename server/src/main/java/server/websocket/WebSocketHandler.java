@@ -13,6 +13,7 @@ import websocket.messages.ServerLoadMessage;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
+import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -23,17 +24,21 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     static Logger logger = Logger.getLogger(WebSocketHandler.class.getName());
 
     public WebSocketHandler(ChessService service){
-        logger.setLevel(Level.FINE);
+        logger.setLevel(Level.FINEST);
+        logger.finest("Set Logging level to finest");
+
+
+
         this.service = service;
     }
 
     public void handleConnect(WsConnectContext ctx){
-        logger.info("Websocket Connected");
+        logger.info("New Websocket Connection made");
         ctx.enableAutomaticPings();
     }
 
     public void handleMessage(WsMessageContext ctx){
-        logger.fine("Message Recieved.");
+        logger.info("Message Recieved.");
         UserGameCommand command = unserializeCommand(ctx);
         SessionConnection connection = new SessionConnection(ctx.session);
 
@@ -41,7 +46,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     public void handleClose(WsCloseContext ctx){
-        logger.info("Websocket disconnected");
+        logger.info("Websocket connection disconnected");
         connections.removeAll(new SessionConnection(ctx.session));
     }
 
