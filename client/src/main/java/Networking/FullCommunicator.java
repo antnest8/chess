@@ -1,5 +1,6 @@
 package Networking;
 
+import chess.ChessMove;
 import client.exceptions.ResponseException;
 import model.AuthData;
 import model.GameList;
@@ -48,4 +49,21 @@ public class FullCommunicator implements Communicator{
     public void registerObserver(Observer obs){
         this.wsFacade.registerObserver(obs);
     }
+
+    public void connect(String authToken, int gameID) throws ResponseException{
+        wsFacade.connect(authToken, gameID);
+    }
+
+    public void leave(String authToken, int gameID) throws ResponseException{
+        wsFacade.leave(authToken, gameID);
+    }
+
+    public void resign(String authToken, int gameID) throws ResponseException{
+        wsFacade.resign(authToken, gameID);
+    }
+
+    public void makeMove(String authToken, int gameID, ChessMove move) throws ResponseException{
+        wsFacade.makeMove(authToken, gameID, move);
+    }
+
 }
