@@ -55,7 +55,8 @@ public class WebSocketFacade extends Endpoint {
 
     public void leave(String authToken, int gameID) throws ResponseException{
         try{
-
+            UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
+            session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch(IOException ex){
             throw new ResponseException("Websocket Message failed to send: leave()");
         }
@@ -63,7 +64,8 @@ public class WebSocketFacade extends Endpoint {
 
     public void resign(String authToken, int gameID) throws ResponseException{
         try{
-
+            UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
+            session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch(IOException ex){
             throw new ResponseException("Websocket Message failed to send: resign()");
         }
