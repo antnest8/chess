@@ -47,6 +47,17 @@ public class ChessMove {
     }
 
     public static ChessMove fromString(String str){
+        String[] lines = str.split("\n");
+        if(lines[0].length() != 6 && !lines[1].startsWith("Promotion:")){
+            throw new IllegalArgumentException(str + " Does not represent a ChessMove");
+        }
+
+        return new ChessMove(
+                ChessPosition.fromString(lines[0].substring(0,2)),
+                ChessPosition.fromString(lines[0].substring(4,6)),
+                ChessPiece.PieceType.valueOf(lines[1].substring(10))
+        );
+
 
     }
 
