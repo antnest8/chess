@@ -118,12 +118,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 sendError(connection, "Observer cannot resign");
             }else {
 
-                String winner = command.getUsername().equalsIgnoreCase(game.blackUsername()) ?
-                        game.whiteUsername() : game.blackUsername();
-                connections.remove(connection, command.getGameID());
                 connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
-                        command.getUsername() + "has resigned.\n" + winner + "wins!"
+                        command.getUsername() + "has resigned.\n"
                 ));
+                connections.remove(connection, command.getGameID());
+
             }
         } catch (DataAccessException e) {
             sendError(connection, "Game Not Found");
