@@ -31,17 +31,17 @@ public class ConnectionManager {
 
     static {
         logger = Logger.getLogger(ConnectionManager.class.getName());
-        logger.setLevel(Level.FINE);
+        logger.setLevel(Level.INFO);
     }
 
 
     public void add(Connection connection, Integer gameID) {
-        logger.fine("Adding connection to gameID" + gameID);
+        logger.fine("Adding connection to gameID: " + gameID);
         if(!games.containsKey(gameID)){
             games.put(gameID, new ArrayList<>());
-        }else {
-            games.get(gameID).add(connection);
         }
+        games.get(gameID).add(connection);
+
     }
 
 
@@ -60,7 +60,7 @@ public class ConnectionManager {
     }
 
     public void broadcastAll(Integer gameID, Connection excludeConnection, ServerMessage notification) {
-        logger.fine("Broadcasting to All.\nExclusion: " + excludeConnection + "\ngameID: " + gameID +
+        logger.fine("Broadcasting to All.\nExclusion: " + (excludeConnection != null) + "\ngameID: " + gameID +
                 "\nmessage: " + notification.getServerMessageType() + "\ngameSize: " + games.get(gameID).size());
 
         String msg = new Gson().toJson(notification);
@@ -73,6 +73,7 @@ public class ConnectionManager {
                 continue;
             }
             try {
+                logger.finer(msg);
                 connection.send(msg);
             } catch (IOException ex) {
                 this.remove(connection, gameID);

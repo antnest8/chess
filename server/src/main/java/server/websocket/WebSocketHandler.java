@@ -24,7 +24,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     static Logger logger = Logger.getLogger(WebSocketHandler.class.getName());
 
     public WebSocketHandler(ChessService service){
-        logger.setLevel(Level.FINEST);
+        logger.setLevel(Level.INFO);
         logger.finest("Set Logging level to finest");
 
 
