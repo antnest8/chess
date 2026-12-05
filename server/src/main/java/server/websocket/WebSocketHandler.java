@@ -9,8 +9,10 @@ import model.GameData;
 import service.ChessService;
 import websocket.commands.UserGameCommand;
 import websocket.commands.UserMoveCommand;
+import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerLoadMessage;
 import websocket.messages.ServerMessage;
+import websocket.messages.ServerNotificationMessage;
 
 import java.io.IOException;
 import java.util.logging.ConsoleHandler;
@@ -88,7 +90,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 }
                 logger.finer("joining userType: " + userType);
 
-                connections.broadcastAll(command.getGameID(), connection, new ServerMessage(
+                connections.broadcastAll(command.getGameID(), connection, new ServerNotificationMessage(
                         ServerMessage.ServerMessageType.NOTIFICATION,
                         command.getUsername() + "joined the game as " + userType
                 ));
@@ -103,7 +105,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void leave(Connection connection, UserGameCommand command){
 
         connections.remove(connection, command.getGameID());
-        connections.broadcastAll(command.getGameID(), new ServerMessage(
+        connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
                 ServerMessage.ServerMessageType.NOTIFICATION,
                 command.getUsername() + "has left the game"
         ));
@@ -122,7 +124,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 String winner = command.getUsername().equalsIgnoreCase(game.blackUsername()) ?
                         game.whiteUsername() : game.blackUsername();
                 connections.remove(connection, command.getGameID());
-                connections.broadcastAll(command.getGameID(), new ServerMessage(
+                connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
                         ServerMessage.ServerMessageType.NOTIFICATION,
                         command.getUsername() + "has resigned.\n" + winner + "wins!"
                 ));
@@ -143,7 +145,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private void sendError(Connection connection, String msg){
         try {
-            String res = new Gson().toJson(new ServerMessage(ServerMessage.ServerMessageType.ERROR, msg));
+            String res = new Gson().toJson(new ServerErrorMessage(ServerMessage.ServerMessageType.ERROR, msg));
             connection.send(res);
         }catch (IOException ex){
             connections.removeAll(connection);
