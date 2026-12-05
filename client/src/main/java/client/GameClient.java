@@ -18,6 +18,7 @@ public class GameClient implements Observer{
         UNAUTHORIZED,
         AUTHORIZED,
         IN_GAME,
+        RESIGN,
     };
     private GameState state;
     private AuthData auth = null;
@@ -43,7 +44,8 @@ public class GameClient implements Observer{
                     String response = switch(state){
                         case GameState.UNAUTHORIZED -> handleUnauthorized(line);
                         case GameState.AUTHORIZED -> handleAuthorized(line);
-                        case GameState.IN_GAME -> handleGame();
+                        case GameState.IN_GAME -> handleGame(line);
+                        case GameState.RESIGN -> confirmResign(line);
                         default -> "WARNING! Unintended State Achieved: " + state;
                     };
                     System.out.println(response);
@@ -84,19 +86,34 @@ public class GameClient implements Observer{
         };
     }
 
+    private String handleGame(String in){
+        String[] lineOps = in.split(" ");
+
+        return switch(lineOps[0]){
+            case "reload" -> handleReload();
+            case "help" -> gameOptions();
+            case "leave" -> handleLeave();
+            case "move" -> handleMove(lineOps);
+            case "resign" -> handleResign();
+            case "hint" -> handleHint();
+            default -> "Unrecognized input. Type 'help' to see options.";
+        };
+    }
+
     private String handleExit(){
         String result = "";
-        if(authorized){
+        if(!state.equals(GameState.UNAUTHORIZED)){ //this should be good enough
             result += handleLogout() + "\n";
         }
-        running = false;
+        state = GameState.EXIT;
         return result + "Exiting ChessClient...";
     }
 
     private String handleLogout(){
         try{
             facade.logout(auth);
-            authorized = false;
+            auth = null;
+            state = GameState.UNAUTHORIZED;
         } catch(ServerError e){
             return "Server Unresponsive: Logout failed.";
         } catch(ResponseException e){
@@ -108,8 +125,7 @@ public class GameClient implements Observer{
     }
 
     private void forceExit(){
-        authorized = false;
-        running = false;
+        state = GameState.EXIT;
     }
 
     private String unauthOptions(){
@@ -138,7 +154,7 @@ public class GameClient implements Observer{
             }
 
             auth = facade.register(new UserData(lineOps[1], lineOps[2], lineOps[3]));
-            authorized = true;
+            state = GameState.AUTHORIZED;
             return "Succesfully logged in. Try 'help' for new options.";
         } catch(NameTakenError e){
             return "Username already taken. Try again";
@@ -157,7 +173,7 @@ public class GameClient implements Observer{
             }
 
             auth = facade.login(new LoginAttempt(lineOps[1], lineOps[2]));
-            authorized = true;
+            state = GameState.AUTHORIZED;
             return "Succesfully logged in. Try 'help' for new options.";
         } catch(UnauthorizedError e){
             return "Login information incorrect. Try again";
@@ -177,7 +193,7 @@ public class GameClient implements Observer{
             facade.createGame(auth, lineOps[1]);
             return "Game created! Use 'list' to see open games";
         } catch(UnauthorizedError e){
-            authorized = false;
+            state = GameState.UNAUTHORIZED;
             auth = null;
             return "Unauthorized! Re-login please";
         } catch(ServerError e){
@@ -200,7 +216,7 @@ public class GameClient implements Observer{
             }
             return "Games:\n" + result;
         } catch(UnauthorizedError e){
-            authorized = false;
+            state = GameState.UNAUTHORIZED;
             auth = null;
             return "Unauthorized! Re-login please";
         } catch(ServerError e){
@@ -224,7 +240,7 @@ public class GameClient implements Observer{
             facade.joinGame(auth, Integer.parseInt(lineOps[1]), lineOps[2].toUpperCase());
             return "Game joined! (note: use 'observe' to see board for now)";
         } catch(UnauthorizedError e){
-            authorized = false;
+            state = GameState.UNAUTHORIZED;
             auth = null;
             return "Unauthorized! Re-login please";
 
@@ -262,7 +278,7 @@ public class GameClient implements Observer{
 
             return BoardRenderer.render(game, auth.username());
         } catch(UnauthorizedError e){
-            authorized = false;
+            state = GameState.UNAUTHORIZED;
             auth = null;
             return "Unauthorized! Re-login please";
         } catch(GameNotFoundError e){
