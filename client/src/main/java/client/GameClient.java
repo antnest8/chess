@@ -13,9 +13,15 @@ import java.util.Scanner;
 
 public class GameClient implements Observer{
     //state
-    private boolean authorized = false;
-    private boolean running = true;
+    enum GameState {
+        EXIT,
+        UNAUTHORIZED,
+        AUTHORIZED,
+        IN_GAME,
+    };
+    private GameState state;
     private AuthData auth = null;
+    private String lastNotification;
 
     //attributes
     private final Communicator facade;
@@ -27,26 +33,29 @@ public class GameClient implements Observer{
     }
 
     public void run() {
+        state = GameState.UNAUTHORIZED;
         try (Scanner consoleIn = new Scanner(System.in, StandardCharsets.UTF_8)) {
-            runUnauthorized(consoleIn);
+            while(!state.equals(GameState.EXIT)){
+                System.out.print("ChessClient: "+ EscapeSequences.WHITE_PAWN + ">");
+                String line = consoleIn.nextLine();
+
+                if(!line.isBlank()) {
+                    String response = switch(state){
+                        case GameState.UNAUTHORIZED -> handleUnauthorized(line);
+                        case GameState.AUTHORIZED -> handleAuthorized(line);
+                        case GameState.IN_GAME -> handleGame();
+                        default -> "WARNING! Unintended State Achieved: " + state;
+                    };
+                    System.out.println(response);
+                }
+            }
         } catch (Exception e) {
             System.err.println("Critical error: " + e.getMessage());
         }
     }
 
-    private void runUnauthorized(Scanner consoleIn){
-        while(running){
-            System.out.print("ChessClient: "+ EscapeSequences.WHITE_PAWN + ">");
-            String line = consoleIn.nextLine();
 
-            if(!line.isBlank()) {
-                String response = handleUnauthorized(line);
-                System.out.println(response);
-            }
-        }
-        }
 
-    }
 
     private String handleUnauthorized(String in){
         String[] lineOps = in.split(" ");
