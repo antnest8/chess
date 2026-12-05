@@ -1,12 +1,14 @@
 package server.websocket;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import dataaccess.exceptions.DataAccessException;
 import io.javalin.websocket.*;
 import model.GameData;
 
 import service.ChessService;
 import websocket.commands.UserGameCommand;
+import websocket.commands.UserMoveCommand;
 import websocket.messages.ServerLoadMessage;
 import websocket.messages.ServerMessage;
 
@@ -26,7 +28,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     public void handleMessage(WsMessageContext ctx){
-        UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
+        UserGameCommand command = unserializeCommand(ctx);
         SessionConnection connection = new SessionConnection(ctx.session);
 
         parseCommand(command, connection);
@@ -126,5 +128,14 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }catch (IOException ex){
             connections.removeAll(connection);
         }
+    }
+
+    private UserGameCommand unserializeCommand(WsMessageContext ctx){
+        JsonObject jsonObject = new Gson().fromJson(ctx.message(), JsonObject.class);
+
+        return switch(UserGameCommand.CommandType.valueOf(jsonObject.get("commandType").getAsString())){
+            case UserGameCommand.CommandType.MAKE_MOVE -> new Gson().fromJson(jsonObject, UserMoveCommand.class);
+            default -> new Gson().fromJson(ctx.message(), UserGameCommand.class);
+        };
     }
 }
