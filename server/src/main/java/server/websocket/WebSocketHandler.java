@@ -91,7 +91,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 logger.finer("joining userType: " + userType);
 
                 connections.broadcastAll(command.getGameID(), connection, new ServerNotificationMessage(
-                        ServerMessage.ServerMessageType.NOTIFICATION,
                         command.getUsername() + "joined the game as " + userType
                 ));
             } catch (DataAccessException ex) {
@@ -106,7 +105,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         connections.remove(connection, command.getGameID());
         connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
-                ServerMessage.ServerMessageType.NOTIFICATION,
                 command.getUsername() + "has left the game"
         ));
     }
@@ -125,7 +123,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                         game.whiteUsername() : game.blackUsername();
                 connections.remove(connection, command.getGameID());
                 connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
-                        ServerMessage.ServerMessageType.NOTIFICATION,
                         command.getUsername() + "has resigned.\n" + winner + "wins!"
                 ));
             }
@@ -137,7 +134,18 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void makeMove(Connection connection, UserMoveCommand command){
         try {
             GameData game = service.getGame(command.getGameID());
-            service.makeMove(command.getMove(), game);
+            boolean res = service.makeMove(command.getMove(), game);
+
+            if(!res){
+                sendError(connection, "invalid move");
+            }else{
+                connections.broadcastAll(command.getGameID(), new ServerLoadMessage(
+                        game
+                )); //make sure this actually works and that I don't have to service.getGame() again
+                connections.broadcastAll(command.getGameID(), connection,
+                        new ServerNotificationMessage(command.getUsername() + " moved " + command.getMove()));
+            }
+
         } catch (DataAccessException e) {
             sendError(connection, "Game Not Found");
         }

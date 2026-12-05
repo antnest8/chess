@@ -4,8 +4,8 @@ public class ServerNotificationMessage extends ServerMessage{
 
     private String message;
 
-    public ServerNotificationMessage(ServerMessageType type, String message){
-        super(type);
+    public ServerNotificationMessage(String message){
+        super(ServerMessageType.NOTIFICATION);
         this.message = message;
     }
 
