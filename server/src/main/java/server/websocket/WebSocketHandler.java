@@ -102,7 +102,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void leave(Connection connection, UserGameCommand command){
-
+        if(service.isPlayer(command.getAuthToken(), command.getGameID())){
+            service.leaveGame(command.getAuthToken(), command.getGameID());
+        }
         connections.remove(connection, command.getGameID());
         connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
                 command.getUsername() + "has left the game"
@@ -113,8 +115,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         try {
             GameData game = service.getGame(command.getGameID());
 
-
-            if(!service.isPlayer(command.getAuthToken(), command.getGameID())){
+            if(!game.running()){
+                sendError(connection, "Game has already finished");
+            } else if(!service.isPlayer(command.getAuthToken(), command.getGameID())){
                 sendError(connection, "Observer cannot resign");
             }else {
 

@@ -207,4 +207,18 @@ public class ChessService {
         gameData.finishGame(gameID);
     }
 
+    public void leaveGame(String authToken, int gameID){
+        AuthData auth = authData.getAuth(authToken);
+        GameData game = gameData.getGame(gameID);
+
+        if(auth.username().equals(game.whiteUsername())){
+            gameData.updateGame(new GameData(gameID, null, game.blackUsername(),
+                    game.gameName(), game.game(), game.running()));
+        }
+        if(auth.username().equals(game.blackUsername())){
+            gameData.updateGame(new GameData(gameID, game.whiteUsername(), null,
+                    game.gameName(), game.game(), game.running()));
+        }
+    }
+
 }
