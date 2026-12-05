@@ -1,13 +1,15 @@
 package Networking;
 
-import client.exceptions.ResponseException;
-import client.exceptions.ServerError;
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import jakarta.websocket.ContainerProvider;
 import jakarta.websocket.DeploymentException;
 import jakarta.websocket.Session;
 import jakarta.websocket.WebSocketContainer;
+import websocket.messages.ServerErrorMessage;
+import websocket.messages.ServerLoadMessage;
 import websocket.messages.ServerMessage;
+import websocket.messages.ServerNotificationMessage;
 
 import java.io.IOException;
 import java.net.URI;
@@ -30,7 +32,7 @@ public class WebSocketFacade {
 
             // Set incoming message handler
             this.session.addMessageHandler(String.class, message -> {
-                ServerMessage msg = new Gson().fromJson(message, ServerMessage.class);
+                ServerMessage msg = unserializeMessage(message);
                 notifyAll(msg);
             });
         } catch (DeploymentException | IOException | URISyntaxException ex) {
@@ -39,8 +41,27 @@ public class WebSocketFacade {
     }
 
 
+
+    private void notifyAll(ServerMessage msg) {
+        for (Observer obs : registeredObservers){
+            obs.notify(msg);
+        }
+    }
+
     public void registerObserver(Observer obs){
         registeredObservers.add(obs);
+    }
+
+    private ServerMessage unserializeMessage(String jsonMsg){
+        JsonObject jsonObject = new Gson().fromJson(jsonMsg, JsonObject.class);
+
+        return switch(ServerMessage.ServerMessageType.valueOf(jsonObject.get("serverMessageType").getAsString())){
+            case ServerMessage.ServerMessageType.ERROR -> new Gson().fromJson(jsonObject, ServerErrorMessage.class);
+            case ServerMessage.ServerMessageType.LOAD_GAME -> new Gson().fromJson(jsonObject, ServerLoadMessage.class);
+            case ServerMessage.ServerMessageType.NOTIFICATION ->
+                    new Gson().fromJson(jsonObject, ServerNotificationMessage.class);
+            default -> new Gson().fromJson(jsonObject, ServerMessage.class);
+        };
     }
 
 }
