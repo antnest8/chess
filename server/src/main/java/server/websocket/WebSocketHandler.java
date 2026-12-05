@@ -13,21 +13,27 @@ import websocket.messages.ServerLoadMessage;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
     private final ChessService service;
     private final ConnectionManager connections = new ConnectionManager();
 
+    static Logger logger = Logger.getLogger(WebSocketHandler.class.getName());
+
     public WebSocketHandler(ChessService service){
+        logger.setLevel(Level.FINE);
         this.service = service;
     }
 
     public void handleConnect(WsConnectContext ctx){
-        System.out.println("Note: Websocket Connected");
+        logger.info("Websocket Connected");
         ctx.enableAutomaticPings();
     }
 
     public void handleMessage(WsMessageContext ctx){
+        logger.fine("Message Recieved.");
         UserGameCommand command = unserializeCommand(ctx);
         SessionConnection connection = new SessionConnection(ctx.session);
 
@@ -35,7 +41,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     public void handleClose(WsCloseContext ctx){
-        System.out.println("Note: Websocket disconnected");
+        logger.info("Websocket disconnected");
         connections.removeAll(new SessionConnection(ctx.session));
     }
 
@@ -55,6 +61,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void connect(Connection connection, UserGameCommand command){
+        logger.fine("Parsed to CONNECT message. From: " + command.getUsername());
+
         try {
             try {
                 GameData game = service.getGame(command.getGameID());
@@ -73,6 +81,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 } else{
                     userType = "an observer.";
                 }
+                logger.finer("joining userType: " + userType);
+
                 connections.broadcastAll(command.getGameID(), connection, new ServerMessage(
                         ServerMessage.ServerMessageType.NOTIFICATION,
                         command.getUsername() + "joined the game as " + userType
