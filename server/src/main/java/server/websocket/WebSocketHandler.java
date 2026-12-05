@@ -40,12 +40,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private void parseCommand(UserGameCommand command, Connection connection){
         if(!service.tokenValid(command.getAuthToken())){
-            try {
-                String msg = new Gson().toJson(new ServerMessage(ServerMessage.ServerMessageType.ERROR, "Unauthorized"));
-                connection.send(msg);
-            }catch (IOException ex){
-                connections.removeAll(connection);
-            }
+            sendError(connection, "Unauthorized");
         }else {
 
             switch (command.getCommandType()) {
@@ -81,9 +76,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                         command.getUsername() + "joined the game as " + userType
                 ));
             } catch (DataAccessException ex) {
-                String msg = new Gson().toJson(new ServerMessage(
-                        ServerMessage.ServerMessageType.ERROR, "Game Not Found"));
-                connection.send(msg);
+                sendError(connection, "Game Not Found");
             }
         }catch(IOException ex){
             connections.removeAll(connection);
@@ -100,10 +93,38 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void resign(Connection connection, UserGameCommand command){
+        try {
+            GameData game = service.getGame(command.getGameID());
 
+
+            if(!command.getUsername().equalsIgnoreCase(game.blackUsername()) &&
+                    !command.getUsername().equalsIgnoreCase(game.whiteUsername())){
+                sendError(connection, "Observer cannot resign");
+            }else {
+
+                String winner = command.getUsername().equalsIgnoreCase(game.blackUsername()) ?
+                        game.whiteUsername() : game.blackUsername();
+                connections.remove(connection, command.getGameID());
+                connections.broadcastAll(command.getGameID(), new ServerMessage(
+                        ServerMessage.ServerMessageType.NOTIFICATION,
+                        command.getUsername() + "has resigned.\n" + winner + "wins!"
+                ));
+            }
+        } catch (DataAccessException e) {
+            sendError(connection, "Game Not Found");
+        }
     }
 
     private void makeMove(Connection connection, UserGameCommand command){
 
+    }
+
+    private void sendError(Connection connection, String msg){
+        try {
+            String res = new Gson().toJson(new ServerMessage(ServerMessage.ServerMessageType.ERROR, msg));
+            connection.send(res);
+        }catch (IOException ex){
+            connections.removeAll(connection);
+        }
     }
 }
