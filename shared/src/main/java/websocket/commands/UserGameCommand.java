@@ -18,17 +18,17 @@ public class UserGameCommand {
 
     private final Integer gameID;
 
-    private final String messageDetails;
+    private final String username;
 
     public UserGameCommand(CommandType commandType, String authToken, Integer gameID) {
         this(commandType, authToken, gameID, "");
     }
 
-    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, String messageDetails){
+    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, String username){
         this.commandType = commandType;
         this.authToken = authToken;
         this.gameID = gameID;
-        this.messageDetails = messageDetails;
+        this.username = username;
     }
 
     public enum CommandType {
@@ -50,8 +50,8 @@ public class UserGameCommand {
         return gameID;
     }
 
-    public String getMessage(){
-        return messageDetails;
+    public String getUsername(){
+        return username;
     }
 
     @Override

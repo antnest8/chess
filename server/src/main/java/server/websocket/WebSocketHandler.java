@@ -28,6 +28,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     public void handleMessage(WsMessageContext ctx){
         UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
         SessionConnection connection = new SessionConnection(ctx.session);
+
         parseCommand(command, connection);
     }
 
@@ -38,11 +39,21 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
 
     private void parseCommand(UserGameCommand command, Connection connection){
-        switch(command.getCommandType()){
-            case CONNECT -> connect(connection, command);
-            case LEAVE -> leave(connection, command);
-            case RESIGN -> resign(connection, command);
-            case MAKE_MOVE -> makeMove(connection, command);
+        if(!service.tokenValid(command.getAuthToken())){
+            try {
+                String msg = new Gson().toJson(new ServerMessage(ServerMessage.ServerMessageType.ERROR, "Unauthorized"));
+                connection.send(msg);
+            }catch (IOException ex){
+                connections.removeAll(connection);
+            }
+        }else {
+
+            switch (command.getCommandType()) {
+                case CONNECT -> connect(connection, command);
+                case LEAVE -> leave(connection, command);
+                case RESIGN -> resign(connection, command);
+                case MAKE_MOVE -> makeMove(connection, command);
+            }
         }
     }
 
@@ -59,15 +70,15 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
                 //send notification to others
                 String userType;
-                if(game.whiteUsername().equalsIgnoreCase(command.getMessage()) ||
-                        game.blackUsername().equalsIgnoreCase(command.getMessage())){
+                if(game.whiteUsername().equalsIgnoreCase(command.getUsername()) ||
+                        game.blackUsername().equalsIgnoreCase(command.getUsername())){
                     userType = "a player.";
                 } else{
                     userType = "an observer.";
                 }
                 connections.broadcastAll(command.getGameID(), new ServerMessage(
                         ServerMessage.ServerMessageType.NOTIFICATION,
-                        command.getMessage() + "joined the game as " + userType
+                        command.getUsername() + "joined the game as " + userType
                 ));
             } catch (DataAccessException ex) {
                 String msg = new Gson().toJson(new ServerMessage(
@@ -80,11 +91,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void leave(Connection connection, UserGameCommand command){
-        try{
 
-        }catch(IOException ex){
-            connections.removeAll(connection);
-        }
+        connections.remove(connection, command.getGameID());
+        connections.broadcastAll(command.getGameID(), new ServerMessage(
+                ServerMessage.ServerMessageType.NOTIFICATION,
+                command.getUsername() + "has left the game"
+        ));
     }
 
     private void resign(Connection connection, UserGameCommand command){
