@@ -3,12 +3,18 @@ package server.websocket;
 import com.google.gson.Gson;
 import io.javalin.websocket.*;
 import org.eclipse.jetty.server.Authentication;
+import service.ChessService;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ServerLoadMessage;
 import websocket.messages.ServerMessage;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
-
+    private final ChessService service;
     private final ConnectionManager connections = new ConnectionManager();
+
+    public WebSocketHandler(ChessService service){
+        this.service = service;
+    }
 
     public void handleConnect(WsConnectContext ctx){
         System.out.println("Note: Websocket Connected");
@@ -38,7 +44,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private void connect(Connection connection, UserGameCommand command){
         connections.add(connection,command.getGameID());
-        connections.broadcastAll(command.getGameID(), new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME));
+
+        connection.send(ServerLoadMessage(service.getGame(command.getGameID())));
+        connections.broadcastAll(command.getGameID(), new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION));
     }
 
     private void leave(Connection connection, UserGameCommand command){

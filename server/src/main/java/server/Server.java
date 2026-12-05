@@ -21,8 +21,8 @@ public class Server {
 
     public Server() {
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
-        webSocketHandler = new WebSocketHandler();
         this.service = new ChessService();
+        webSocketHandler = new WebSocketHandler(service);
 
         // Register your endpoints and exception handlers here.
         javalin.delete("/db", this::clear)
@@ -102,9 +102,15 @@ public class Server {
 
     private void getGame(Context ctx){
         if(authorized(ctx)){
-            String res = new Gson().toJson(Map.of("game", service.getGame(ctx.queryParam("id"))));
-            ctx.contentType("application/json");
-            ctx.result(res);
+            try {
+                String res = new Gson().toJson(Map.of("game",
+                        service.getGame(Integer.parseInt(ctx.queryParam("id")))));
+                ctx.contentType("application/json");
+                ctx.result(res);
+            } catch(DataAccessException ex){
+                ctx.status(404);
+                ctx.result(new Gson().toJson(Map.of("message", ex.getMessage())));
+            }
         }
     }
 

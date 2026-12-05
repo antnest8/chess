@@ -118,8 +118,12 @@ public class ChessService {
         }
     }
 
-    public GameData getGame(String strGameID){
-        return gameData.getGame(Integer.parseInt(strGameID));
+    public GameData getGame(int gameID) throws DataAccessException{
+        try {
+            return gameData.getGame(gameID);
+        }catch(RuntimeException ex){
+            throw new DataAccessException("Game not found");
+        }
     }
 
     public boolean makeMove(ChessMove move, GameData gameInfo){
