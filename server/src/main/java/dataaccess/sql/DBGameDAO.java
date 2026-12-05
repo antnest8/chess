@@ -105,6 +105,7 @@ public class DBGameDAO implements GameDAO {
             try(var prepGameState = conn.prepareStatement("UPDATE gameobj SET current_turn=?, board=? WHERE id=?")){
                 prepGameState.setString(1, data.game().currentTurn());
                 prepGameState.setString(2, data.game().board());
+                prepGameState.setInt(3, data.gameID());
                 prepGameState.executeUpdate();
             }
         }catch (DataAccessException | SQLException ex){
