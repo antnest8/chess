@@ -3,7 +3,8 @@ package server.websocket;
 import com.google.gson.Gson;
 import dataaccess.exceptions.DataAccessException;
 import io.javalin.websocket.*;
-import org.eclipse.jetty.server.Authentication;
+import model.GameData;
+
 import service.ChessService;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerLoadMessage;
@@ -48,10 +49,26 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void connect(Connection connection, UserGameCommand command){
         try {
             try {
-                String msg = new Gson().toJson(new ServerLoadMessage(service.getGame(command.getGameID())));
+                GameData game = service.getGame(command.getGameID());
+
+                //return a LOAD_GAME message to sender
+                String msg = new Gson().toJson(new ServerLoadMessage(game));
                 connection.send(msg);
+
                 connections.add(connection, command.getGameID());
-                connections.broadcastAll(command.getGameID(), new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION));
+
+                //send notification to others
+                String userType;
+                if(game.whiteUsername().equalsIgnoreCase(command.getMessage()) ||
+                        game.blackUsername().equalsIgnoreCase(command.getMessage())){
+                    userType = "a player.";
+                } else{
+                    userType = "an observer.";
+                }
+                connections.broadcastAll(command.getGameID(), new ServerMessage(
+                        ServerMessage.ServerMessageType.NOTIFICATION,
+                        command.getMessage() + "joined the game as " + userType
+                ));
             } catch (DataAccessException ex) {
                 String msg = new Gson().toJson(new ServerMessage(
                         ServerMessage.ServerMessageType.ERROR, "Game Not Found"));
@@ -63,7 +80,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void leave(Connection connection, UserGameCommand command){
+        try{
 
+        }catch(IOException ex){
+            connections.removeAll(connection);
+        }
     }
 
     private void resign(Connection connection, UserGameCommand command){
