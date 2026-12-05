@@ -73,7 +73,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 } else{
                     userType = "an observer.";
                 }
-                connections.broadcastAll(command.getGameID(), new ServerMessage(
+                connections.broadcastAll(command.getGameID(), connection, new ServerMessage(
                         ServerMessage.ServerMessageType.NOTIFICATION,
                         command.getUsername() + "joined the game as " + userType
                 ));

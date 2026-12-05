@@ -7,19 +7,26 @@ import dataaccess.exceptions.LoginIncorrect;
 import dataaccess.exceptions.UsernameTakenException;
 import io.javalin.*;
 import io.javalin.http.Context;
+import org.slf4j.LoggerFactory;
 import server.websocket.WebSocketHandler;
 import service.ChessService;
 
 
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class Server {
+    private static final org.slf4j.Logger log = LoggerFactory.getLogger(Server.class);
+    static Logger logger = Logger.getLogger(Server.class.getName());
 
     private final Javalin javalin;
     private final ChessService service;
     private final WebSocketHandler webSocketHandler;
 
     public Server() {
+        logger.setLevel(Level.INFO);
+
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
         this.service = new ChessService();
         webSocketHandler = new WebSocketHandler(service);
@@ -48,20 +55,24 @@ public class Server {
     }
 
     public int run(int desiredPort) {
+        logger.fine("Server starting up...");
         javalin.start(desiredPort);
         return javalin.port();
     }
 
     public void stop() {
+        logger.fine("Server shutting down...");
         javalin.stop();
     }
 
     private void clear(Context ctx){
+        logger.fine("Clear endpoint hit.");
         service.clear();
         ctx.status(200);
     }
 
     private void register(Context ctx){
+        logger.fine("Register endpoint hit.");
         try{
             ctx.result(service.register(ctx.body()));
         } catch (UsernameTakenException ex){
@@ -74,6 +85,7 @@ public class Server {
     }
 
     private void login(Context ctx){
+        logger.fine("login endpoint hit.");
         try{
             String res = service.login(ctx.body());
             ctx.result(res);
@@ -86,6 +98,8 @@ public class Server {
         }
     }
     private void logout(Context ctx){
+        logger.fine("logout endpoint hit.");
+
         if(authorized(ctx)){
             service.logout(ctx.header("Authorization"));
         }
@@ -93,6 +107,9 @@ public class Server {
     }
 
     private void listGames(Context ctx){
+        logger.fine("listGames endpoint hit.");
+
+
         if(authorized(ctx)){
             String res = new Gson().toJson(Map.of("games", service.listGames()));
             ctx.contentType("application/json");
@@ -101,6 +118,8 @@ public class Server {
     }
 
     private void getGame(Context ctx){
+        logger.fine("getGame endpoint hit.");
+
         if(authorized(ctx)){
             try {
                 String res = new Gson().toJson(Map.of("game",
@@ -115,6 +134,8 @@ public class Server {
     }
 
     private void createGame(Context ctx){
+        logger.fine("createGame endpoint hit.");
+
         if(authorized(ctx)){
             try{
                 ctx.result(new Gson().toJson(Map.of("gameID", service.createGame(ctx.body()))));
@@ -125,6 +146,8 @@ public class Server {
         }
     }
     private void joinGame(Context ctx){
+        logger.fine("joinGame endpoint hit.");
+
         if(authorized(ctx)){
             try{
                 service.joinGame(ctx.body(), ctx.header("Authorization"));
@@ -140,10 +163,14 @@ public class Server {
 
     private boolean authorized(Context ctx){
         String authToken = ctx.header("Authorization");
+        logger.finer("Authorizing " + authToken);
+
         if(!service.tokenValid(authToken)){
             ctx.contentType("application/json");
             ctx.status(401);
             ctx.result(new Gson().toJson(Map.of("message", "Error: Unauthorized")));
+
+            logger.info("Authorization attempt failed.");
             return false;
         }else{
             return true;
@@ -151,6 +178,9 @@ public class Server {
     }
 
     private void runtimeHandler(RuntimeException ex, Context ctx){
+        logger.warning("Server Error!: " + ex.getMessage());
+        logger.fine(ex.getStackTrace().toString());
+
         ctx.status(500);
         ctx.result(new Gson().toJson(Map.of("message", ex.getMessage())));
     }
