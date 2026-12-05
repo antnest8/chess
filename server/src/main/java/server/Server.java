@@ -30,12 +30,12 @@ public class Server {
         logger.setLevel(Level.INFO);
 
         ConsoleHandler handler = new ConsoleHandler();
-        handler.setLevel(Level.FINEST); //I'll just do this for now while debugging
+        handler.setLevel(Level.INFO); //I'll just do this for now while debugging
         logger.addHandler(handler);
         logger.setUseParentHandlers(false);
 
         for (Handler h : Logger.getLogger("").getHandlers()) {
-            h.setLevel(Level.ALL);
+            h.setLevel(Level.INFO);
         }
 
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
