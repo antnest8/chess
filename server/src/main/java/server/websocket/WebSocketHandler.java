@@ -1,12 +1,15 @@
 package server.websocket;
 
 import com.google.gson.Gson;
+import dataaccess.exceptions.DataAccessException;
 import io.javalin.websocket.*;
 import org.eclipse.jetty.server.Authentication;
 import service.ChessService;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerLoadMessage;
 import websocket.messages.ServerMessage;
+
+import java.io.IOException;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
     private final ChessService service;
@@ -43,10 +46,20 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void connect(Connection connection, UserGameCommand command){
-        connections.add(connection,command.getGameID());
-
-        connection.send(ServerLoadMessage(service.getGame(command.getGameID())));
-        connections.broadcastAll(command.getGameID(), new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION));
+        try {
+            try {
+                String msg = new Gson().toJson(new ServerLoadMessage(service.getGame(command.getGameID())));
+                connection.send(msg);
+                connections.add(connection, command.getGameID());
+                connections.broadcastAll(command.getGameID(), new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION));
+            } catch (DataAccessException ex) {
+                String msg = new Gson().toJson(new ServerMessage(
+                        ServerMessage.ServerMessageType.ERROR, "Game Not Found"));
+                connection.send(msg);
+            }
+        }catch(IOException ex){
+            connections.removeAll(connection);
+        }
     }
 
     private void leave(Connection connection, UserGameCommand command){

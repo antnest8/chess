@@ -10,6 +10,7 @@ import java.util.Objects;
  */
 public class ServerMessage {
     ServerMessageType serverMessageType;
+    String messageDetails;
 
     public enum ServerMessageType {
         LOAD_GAME,
@@ -22,8 +23,17 @@ public class ServerMessage {
         this.serverMessageType = type;
     }
 
+    public ServerMessage(ServerMessageType type, String messageDetails){
+        this.serverMessageType = type;
+        this.messageDetails = messageDetails;
+    }
+
     public ServerMessageType getServerMessageType() {
         return this.serverMessageType;
+    }
+
+    public String getMessage(){
+        return messageDetails;
     }
 
     @Override
