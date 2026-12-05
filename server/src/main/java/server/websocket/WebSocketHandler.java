@@ -144,6 +144,19 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 )); //make sure this actually works and that I don't have to service.getGame() again
                 connections.broadcastAll(command.getGameID(), connection,
                         new ServerNotificationMessage(command.getUsername() + " moved " + command.getMove()));
+
+                String checked = service.isChecked(game);
+                if(checked != null){
+                    //I probably need to send a message for check too
+                    String checkmated = service.isInCheckmate(game);
+                    if(checkmated != null){
+                        String winner = checkmated.equals("BLACK") ?
+                                "WHITE" : "BLACK";
+                        connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
+                                checkmated + " is in checkmante!\n" + winner + " wins!"
+                        ));
+                    }
+                }
             }
 
         } catch (DataAccessException e) {

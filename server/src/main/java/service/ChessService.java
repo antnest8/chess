@@ -150,5 +150,29 @@ public class ChessService {
         }
     }
 
+    public String isChecked(GameData gameInfo){
+        ChessGame game = gameInfo.game().rehydrate();
+
+        if(game.isInCheck(ChessGame.TeamColor.WHITE)){
+            return "WHITE";
+        }else if(game.isInCheck(ChessGame.TeamColor.BLACK)){
+            return "BLACK";
+        }else{
+            return null;
+        }
+    }
+
+    public String isInCheckmate(GameData gameInfo){
+        ChessGame game = gameInfo.game().rehydrate();
+
+        if(game.isInCheckmate(ChessGame.TeamColor.WHITE)){
+            return "WHITE";
+        }else if(game.isInCheckmate(ChessGame.TeamColor.BLACK)){
+            return "Black";
+        }else{
+            return null;
+        }
+    }
+
 
 }

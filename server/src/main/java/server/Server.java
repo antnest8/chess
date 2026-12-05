@@ -27,7 +27,7 @@ public class Server {
     private final WebSocketHandler webSocketHandler;
 
     public Server() {
-        logger.setLevel(Level.FINE);
+        logger.setLevel(Level.INFO);
 
         ConsoleHandler handler = new ConsoleHandler();
         handler.setLevel(Level.FINEST); //I'll just do this for now while debugging
