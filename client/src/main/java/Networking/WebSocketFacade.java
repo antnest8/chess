@@ -1,9 +1,11 @@
 package Networking;
 
+import chess.ChessMove;
 import client.exceptions.ResponseException;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import jakarta.websocket.*;
+import websocket.commands.UserGameCommand;
 import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerLoadMessage;
 import websocket.messages.ServerMessage;
@@ -42,35 +44,36 @@ public class WebSocketFacade extends Endpoint {
     public void onOpen(Session session, EndpointConfig endpointConfig){
     }
 
-    public void connect() throws ResponseException {
+    public void connect(String authToken, int gameID) throws ResponseException {
         try{
-
+            UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID);
+            session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch(IOException ex){
-            throw new ResponseException("Game connection attempt failed");
+            throw new ResponseException("Websocket Message failed to send: connection()");
         }
     }
 
-    public void leave() throws ResponseException{
+    public void leave(String authToken, int gameID) throws ResponseException{
         try{
 
         } catch(IOException ex){
-            throw new ResponseException("Game connection attempt failed");
+            throw new ResponseException("Websocket Message failed to send: leave()");
         }
     }
 
-    public void resign() throws ResponseException{
+    public void resign(String authToken, int gameID) throws ResponseException{
         try{
 
         } catch(IOException ex){
-            throw new ResponseException("Game connection attempt failed");
+            throw new ResponseException("Websocket Message failed to send: resign()");
         }
     }
 
-    public void makeMove()throws ResponseException{
+    public void makeMove(String authToken, int gameID, ChessMove move)throws ResponseException{
         try{
 
         } catch(IOException ex){
-            throw new ResponseException("Game connection attempt failed");
+            throw new ResponseException("Websocket Message failed to send: makeMove()");
         }
     }
 
