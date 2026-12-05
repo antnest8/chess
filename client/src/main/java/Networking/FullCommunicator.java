@@ -8,12 +8,13 @@ import model.UserData;
 
 import java.util.ArrayList;
 
-public class WebSocketServerFacade implements Communicator{
+public class FullCommunicator implements Communicator{
     private final HttpServerFacade httpFacade;
-    private final ArrayList<Observer> registeredObservers = new ArrayList<>();
+    private final WebSocketFacade wsFacade;
 
-    public WebSocketServerFacade(String serverUrl){
+    public FullCommunicator(String serverUrl){
         this.httpFacade = new HttpServerFacade(serverUrl);
+        this.wsFacade = new WebSocketFacade(serverUrl);
     }
 
     public void clear() throws ResponseException{
@@ -45,6 +46,6 @@ public class WebSocketServerFacade implements Communicator{
     }
 
     public void registerObserver(Observer obs){
-        registeredObservers.add(obs);
+        this.wsFacade.registerObserver(obs);
     }
 }
