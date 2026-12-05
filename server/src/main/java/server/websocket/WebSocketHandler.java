@@ -49,7 +49,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 case CONNECT -> connect(connection, command);
                 case LEAVE -> leave(connection, command);
                 case RESIGN -> resign(connection, command);
-                case MAKE_MOVE -> makeMove(connection, command);
+                case MAKE_MOVE -> makeMove(connection, (UserMoveCommand) command);
             }
         }
     }
@@ -117,8 +117,13 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
-    private void makeMove(Connection connection, UserGameCommand command){
-
+    private void makeMove(Connection connection, UserMoveCommand command){
+        try {
+            GameData game = service.getGame(command.getGameID());
+            service.makeMove(command.getMove(), game);
+        } catch (DataAccessException e) {
+            sendError(connection, "Game Not Found");
+        }
     }
 
     private void sendError(Connection connection, String msg){
