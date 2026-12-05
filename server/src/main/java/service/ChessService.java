@@ -113,12 +113,14 @@ public class ChessService {
                     if (game.whiteUsername() != null) {
                         throw new GameSpaceTaken("Error: already taken");
                     }
-                    gameData.updateGame(new GameData(game.gameID(), auth.username(), game.blackUsername(), game.gameName(), game.game()));
+                    gameData.updateGame(new GameData(game.gameID(), auth.username(), game.blackUsername(),
+                            game.gameName(), game.game(), game.running()));
                 } else if (color.equals("BLACK")) {
                     if (game.blackUsername() != null) {
                         throw new GameSpaceTaken("Error: already taken");
                     }
-                    gameData.updateGame(new GameData(game.gameID(), game.whiteUsername(), auth.username(), game.gameName(), game.game()));
+                    gameData.updateGame(new GameData(game.gameID(), game.whiteUsername(), auth.username(),
+                            game.gameName(), game.game(), game.running()));
                 }
             }
         }catch(InternalException ex){
@@ -137,17 +139,22 @@ public class ChessService {
     }
 
     public boolean makeMove(ChessMove move, GameData gameInfo){
+        if(!gameInfo.running()){
+            logger.info("InvalidMove: Game has finished");
+            return false;
+        }
         try {
             ChessGame gameObj = gameInfo.game().rehydrate();
             gameObj.makeMove(move);
 
             gameData.updateGame(new GameData(gameInfo.gameID(), gameInfo.whiteUsername(), gameInfo.blackUsername(),
-                    gameInfo.gameName(), SavedGame.save(gameObj)));
+                    gameInfo.gameName(), SavedGame.save(gameObj), gameInfo.running()));
             return true;
         } catch (InvalidMoveException e) {
             logger.info("InvalidMove: " + e.getMessage());
             return false;
         }
+
     }
 
     public String isChecked(GameData gameInfo){
@@ -196,9 +203,8 @@ public class ChessService {
         return false;
     }
 
-    public void deleteGame(int gameID){
-        gameData.deleteGame(gameID);
+    public void finishGame(int gameID){
+        gameData.finishGame(gameID);
     }
-
 
 }

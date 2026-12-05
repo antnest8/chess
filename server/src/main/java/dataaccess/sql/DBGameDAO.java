@@ -22,6 +22,7 @@ public class DBGameDAO implements GameDAO {
             white_user VARCHAR(255),
             black_user VARCHAR(255),
             name VARCHAR(255) NOT NULL,
+            running BOOLEAN NOT NULL,
             PRIMARY KEY(id)
             );
             """;
@@ -42,8 +43,9 @@ public class DBGameDAO implements GameDAO {
 
     public int createGame(String name){
         try(var conn = DatabaseManager.getConnection()){
-            try(var preppedState = conn.prepareStatement("INSERT INTO game(name) VALUES (?);", Statement.RETURN_GENERATED_KEYS)){
+            try(var preppedState = conn.prepareStatement("INSERT INTO game(name, running) VALUES (?, ?);", Statement.RETURN_GENERATED_KEYS)){
                 preppedState.setString(1, name);
+                preppedState.setBoolean(2, true);
                 preppedState.executeUpdate();
 
                 int id = 0;
@@ -69,7 +71,7 @@ public class DBGameDAO implements GameDAO {
     public GameData getGame(int gameID){
         try(var conn = DatabaseManager.getConnection()){
             try(var preppedState = conn.prepareStatement(
-                    "SELECT game.white_user, game.black_user, game.name, gameobj.current_turn, gameobj.board " +
+                    "SELECT game.white_user, game.black_user, game.name, game.running, gameobj.current_turn, gameobj.board" +
                             "FROM game, gameobj WHERE game.id = ? AND gameobj.game_id = game.id;")){
                 preppedState.setInt(1, gameID);
                 try(var rs = preppedState.executeQuery()){
@@ -117,7 +119,7 @@ public class DBGameDAO implements GameDAO {
         try(var conn = DatabaseManager.getConnection()){
             try(var preppedState = conn.prepareStatement(
                     "SELECT game.id, game.white_user, game.black_user, game.name, gameobj.current_turn, gameobj.board" +
-                            " FROM game, gameobj WHERE gameobj.game_id =  game.id;")){
+                            " FROM game, gameobj WHERE gameobj.game_id = game.id AND game.running = TRUE;")){
                 try(var rs = preppedState.executeQuery()){
                     Collection<GameData> gameList = new ArrayList<GameData>();
                     while(rs.next()) {
@@ -131,18 +133,14 @@ public class DBGameDAO implements GameDAO {
         }
     }
 
-    public void deleteGame(int gameID){
+    public void finishGame(int gameID){
         try(var conn = DatabaseManager.getConnection()){
-            try(var preppedState = conn.prepareStatement("DELETE game WHERE id=?")){
-
-                preppedState.setInt(1, gameID);
+            try(var preppedState = conn.prepareStatement("UPDATE game SET running=? WHERE id=?")){
+                preppedState.setBoolean(1, false);
+                preppedState.setInt(2, gameID);
                 preppedState.executeUpdate();
             }
-            try(var prepGameState = conn.prepareStatement("DELETE gameobj WHERE game_id=?")){
 
-                prepGameState.setInt(1, gameID);
-                prepGameState.executeUpdate();
-            }
         }catch (DataAccessException | SQLException ex){
             throw new InternalException("Error: internal game fetch error");
         }
@@ -183,7 +181,8 @@ public class DBGameDAO implements GameDAO {
                 rs.getString("white_user"),
                 rs.getString("black_user"),
                 rs.getString("name"),
-                new SavedGame(rs.getString("current_turn"), rs.getString("board")));
+                new SavedGame(rs.getString("current_turn"), rs.getString("board")),
+                rs.getBoolean("running"));
     }
 
     private GameData parseSQLGame(ResultSet rs)throws SQLException{
@@ -191,6 +190,7 @@ public class DBGameDAO implements GameDAO {
                 rs.getString("white_user"),
                 rs.getString("black_user"),
                 rs.getString("name"),
-                new SavedGame(rs.getString("current_turn"), rs.getString("board")));
+                new SavedGame(rs.getString("current_turn"), rs.getString("board")),
+                rs.getBoolean("running"));
     }
 }

@@ -123,6 +123,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 ));
                 connections.remove(connection, command.getGameID());
 
+                service.finishGame(command.getGameID());
+
             }
         } catch (DataAccessException e) {
             sendError(connection, "Game Not Found");

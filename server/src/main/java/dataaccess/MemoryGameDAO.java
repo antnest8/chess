@@ -16,7 +16,7 @@ public class MemoryGameDAO implements GameDAO{
     }
 
     public int createGame(String gameName){
-        var game = new GameData(++count, null, null, gameName, null);
+        var game = new GameData(++count, null, null, gameName, null, true);
         data.put(game.gameID(), game);
         return game.gameID();
     }
@@ -37,7 +37,7 @@ public class MemoryGameDAO implements GameDAO{
     }
 
     @Override
-    public void deleteGame(int gameID) {
-        data.remove(gameID);
+    public void finishGame(int gameID) {
+        throw new RuntimeException("Not implemented");
     }
 }
