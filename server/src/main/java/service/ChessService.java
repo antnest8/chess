@@ -2,6 +2,7 @@ package service;
 
 import chess.ChessGame;
 import chess.ChessMove;
+import chess.ChessPosition;
 import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import com.sun.jdi.InternalException;
@@ -17,11 +18,20 @@ import model.*;
 import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class ChessService {
     private GameDAO gameData;
     private UserDAO userData;
     private AuthDAO authData;
+
+    static Logger logger;
+
+    static{
+        logger = Logger.getLogger(ChessService.class.getName());
+        logger.setLevel(Level.INFO);
+    }
 
     public ChessService() {
         this.gameData = new DBGameDAO();
@@ -135,6 +145,7 @@ public class ChessService {
                     gameInfo.gameName(), SavedGame.save(gameObj)));
             return true;
         } catch (InvalidMoveException e) {
+            logger.info("InvalidMove: " + e.getMessage());
             return false;
         }
     }

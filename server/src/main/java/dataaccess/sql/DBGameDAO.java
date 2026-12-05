@@ -102,6 +102,11 @@ public class DBGameDAO implements GameDAO {
                 preppedState.setInt(4, data.gameID());
                 preppedState.executeUpdate();
             }
+            try(var prepGameState = conn.prepareStatement("UPDATE gameobj SET current_turn=?, board=? WHERE id=?")){
+                prepGameState.setString(1, data.game().currentTurn());
+                prepGameState.setString(2, data.game().board());
+                prepGameState.executeUpdate();
+            }
         }catch (DataAccessException | SQLException ex){
             throw new InternalException("Error: internal game fetch error");
         }

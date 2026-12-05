@@ -86,10 +86,14 @@ public class ChessGame {
      * @throws InvalidMoveException if move is invalid
      */
     public void makeMove(ChessMove move) throws InvalidMoveException {
-        if(!board.hasPiece(move.getStartPosition()) ||
-                !validMoves(move.getStartPosition()).contains(move)
-                || board.getPiece(move.getStartPosition()).getTeamColor() != currentTurn){
-            throw new InvalidMoveException("Not a valid move");
+        if(!board.hasPiece(move.getStartPosition())){
+            throw new InvalidMoveException("Move Invalid due to move not targeting a piece");
+        }
+        if(!validMoves(move.getStartPosition()).contains(move)){
+            throw new InvalidMoveException("Proposed Move not found within legal moves");
+        }
+        if(board.getPiece(move.getStartPosition()).getTeamColor() != currentTurn){
+            throw new InvalidMoveException("Attempting to move out of turn!");
         }
 
         //keep track of removed pieces for undoing (you will see later)
