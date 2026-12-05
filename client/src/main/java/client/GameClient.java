@@ -24,24 +24,26 @@ public class GameClient implements Observer{
     public GameClient(Communicator facade){
         this.facade = facade;
         facade.registerObserver(this);
-        startRepl();
     }
 
-    private void startRepl(){
-        try(Scanner consoleIn = new Scanner(System.in, StandardCharsets.UTF_8)){
-            while(running){
-                System.out.print("ChessClient: "+ EscapeSequences.WHITE_PAWN + ">");
-                String line = consoleIn.nextLine();
-                if(!authorized && !line.isBlank()){
-                    String response = handleUnauthorized(line);
-                    System.out.println(response);
-                }else if(authorized && !line.isBlank()){
-                    String response = handleAuthorized(line);
-                    System.out.println(response);
-                }
-            }
-        } catch (Exception e){
+    public void run() {
+        try (Scanner consoleIn = new Scanner(System.in, StandardCharsets.UTF_8)) {
+            runUnauthorized(consoleIn);
+        } catch (Exception e) {
             System.err.println("Critical error: " + e.getMessage());
+        }
+    }
+
+    private void runUnauthorized(Scanner consoleIn){
+        while(running){
+            System.out.print("ChessClient: "+ EscapeSequences.WHITE_PAWN + ">");
+            String line = consoleIn.nextLine();
+
+            if(!line.isBlank()) {
+                String response = handleUnauthorized(line);
+                System.out.println(response);
+            }
+        }
         }
 
     }
