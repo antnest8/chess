@@ -295,6 +295,7 @@ public class GameClient implements Observer{
             }
 
             facade.joinGame(auth, Integer.parseInt(lineOps[1]), lineOps[2].toUpperCase());
+            facade.connect(auth.authToken(), Integer.parseInt(lineOps[1]));
             state = GameState.IN_GAME;
             gameInfo = facade.getGame(auth.authToken(), Integer.parseInt(lineOps[1]));
 
@@ -324,6 +325,7 @@ public class GameClient implements Observer{
             }
 
             gameInfo = facade.getGame(auth.authToken(), Integer.parseInt(lineOps[1]));
+            facade.connect(auth.authToken(), Integer.parseInt(lineOps[1]));
             state = GameState.IN_GAME;
 
             if(gameInfo == null) {
@@ -374,7 +376,7 @@ public class GameClient implements Observer{
         }
 
         try{
-            ChessMove proposedMove = ChessMove.fromString(params[1] + "->" + params[2]);
+            ChessMove proposedMove = ChessMove.fromString(params[1] + "->" + params[2] + "\nPromotion:");
             ChessGame game = gameInfo.game().rehydrate();
 
             if(game.couldPromote(proposedMove)){
