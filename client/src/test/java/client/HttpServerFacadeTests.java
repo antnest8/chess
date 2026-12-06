@@ -248,4 +248,54 @@ public class HttpServerFacadeTests {
     }
 
 
+    @Test
+    @Order(17)
+    @DisplayName("getGame test: success")
+    public void getGameSuccess(){
+        try{
+            AuthData auth = facade.register(normUser);
+            facade.createGame(auth, "myGame");
+            Assertions.assertDoesNotThrow(() -> facade.getGame(auth.authToken(), 1));
+            Assertions.assertEquals(new GameData(1, null, null,"myGame",
+                            SavedGame.save(new ChessGame()), true),
+                    facade.getGame(auth.authToken(), 1));
+        } catch(Exception e){
+            Assertions.fail("Unexpected Exception: " + e.getMessage());
+        }
+    }
+
+    @Test
+    @Order(18)
+    @DisplayName("getGame test: joing and success")
+    public void getGameJoinedSuccess(){
+        try{
+            AuthData auth = facade.register(normUser);
+            facade.createGame(auth, "myGame");
+            facade.joinGame(auth, 1, "WHITE");
+            Assertions.assertDoesNotThrow(() -> facade.getGame(auth.authToken(), 1));
+            Assertions.assertEquals(new GameData(1, normUser.username(), null,"myGame",
+                            SavedGame.save(new ChessGame()), true),
+                    facade.getGame(auth.authToken(), 1));
+        } catch(Exception e){
+            Assertions.fail("Unexpected Exception: " + e.getMessage());
+        }
+    }
+
+
+    @Test
+    @Order(19)
+    @DisplayName("getGame test: failure")
+    public void getGameFailures(){
+        try{
+            Assertions.assertThrows(ResponseException.class, ()-> facade.getGame("fakeAuth", 1));
+            AuthData auth = facade.register(normUser);
+            Assertions.assertThrows(ResponseException.class, () -> facade.getGame(auth.authToken(), 1));
+
+        } catch(Exception e){
+            Assertions.fail("Unexpected Exception: " + e.getMessage());
+        }
+    }
+
+
+
 }
