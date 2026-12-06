@@ -329,4 +329,15 @@ public class GameClient implements Observer{
      */
 
 
+    private String gameOptions(){
+        return "ChessClient Options - logged in as "+ auth.username() +".\n"
+                + "move <starting position> <end position>: executes a move and changes turn\n"
+                + "hint <starting position>: displays valid moves for a position\n"
+                + "reload: refreshes the chess board (good for troubleshooting).\n"
+                + "leave: exits the game and opens a spot\n"
+                + "resign: ends game, giving the victory to your opponent\n"
+                + "help: displays this text";
+    }
+
+
 }
