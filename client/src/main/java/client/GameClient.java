@@ -350,7 +350,12 @@ public class GameClient implements Observer{
     }
 
     private String handleReload(){
-
+        try{
+            gameInfo = facade.getGame(auth.authToken(), gameInfo.gameID());
+            return BoardRenderer.render(gameInfo, auth.username());
+        } catch (ResponseException e) {
+            return "Game reload failed. Server unresponsive... try again?";
+        }
     }
 
     private String handleLeave(){
