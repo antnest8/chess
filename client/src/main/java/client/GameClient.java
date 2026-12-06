@@ -271,6 +271,9 @@ public class GameClient implements Observer{
             }
 
             facade.joinGame(auth, Integer.parseInt(lineOps[1]), lineOps[2].toUpperCase());
+            state = GameState.IN_GAME;
+            gameInfo = facade.getGame(auth.authToken(), Integer.parseInt(lineOps[1]));
+
             return "Game joined! (note: use 'observe' to see board for now)";
         } catch(UnauthorizedError e){
             state = GameState.UNAUTHORIZED;
@@ -296,15 +299,16 @@ public class GameClient implements Observer{
                 return "Malformed request: Use 'play <game_id>'";
             }
 
-            GameData game = facade.getGame(auth.authToken(), Integer.parseInt(lineOps[1]));
+            gameInfo = facade.getGame(auth.authToken(), Integer.parseInt(lineOps[1]));
+            state = GameState.IN_GAME;
 
-            if(game == null) {
+            if(gameInfo == null) {
                 return "Game not found! Try again (i.e 'list')";
             }
 
 
 
-            return BoardRenderer.render(game, auth.username());
+            return BoardRenderer.render(gameInfo, auth.username());
         } catch(UnauthorizedError e){
             state = GameState.UNAUTHORIZED;
             auth = null;
