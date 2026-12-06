@@ -82,8 +82,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
                 //send notification to others
                 String userType;
-                if(game.whiteUsername().equalsIgnoreCase(command.getUsername()) ||
-                        game.blackUsername().equalsIgnoreCase(command.getUsername())){
+                if(command.getUsername().equalsIgnoreCase(game.whiteUsername()) ||
+                        command.getUsername().equalsIgnoreCase(game.blackUsername())){
                     userType = "a player.";
                 } else{
                     userType = "an observer.";
