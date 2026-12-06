@@ -238,6 +238,25 @@ public class ChessGame {
         });
     }
 
+    public boolean couldPromote(ChessMove move){
+        if(!board.hasPiece(move.getStartPosition())){
+            return false;
+        }
+        ChessPiece piece = board.getPiece(move.getStartPosition());
+        if(!piece.getPieceType().equals(ChessPiece.PieceType.PAWN)){
+            return false;
+        }
+        TeamColor pieceColor = piece.getTeamColor();
+        if(pieceColor.equals(TeamColor.WHITE) && move.getEndPosition().getRow() != 8){
+            return false;
+        }
+        if(pieceColor.equals(TeamColor.BLACK) && move.getEndPosition().getRow() != 1){
+            return false;
+        }
+
+        return true;
+    }
+
     @Override
     public String toString(){
         return "Current Turn:" + currentTurn +"\nBoard: \n" + board.toString();

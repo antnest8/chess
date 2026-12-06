@@ -4,6 +4,7 @@ import Networking.Communicator;
 import Networking.FullCommunicator;
 import Networking.Observer;
 import chess.ChessGame;
+import chess.ChessMove;
 import chess.ChessPosition;
 import client.exceptions.*;
 import model.*;
@@ -344,7 +345,23 @@ public class GameClient implements Observer{
     }
 
     private String handleMove(String[] params){
+        if(params.length < 3){
+            return "You must specify a pieces start position and end position\n"
+                    + "i.e move A1 C5";
+        } else if(params[1].length() != 2 || params[2].length() != 2){
+            return "Chess positions should be rendered as <column letter><row number> such as A1";
+        }
 
+        try{
+            ChessMove proposedMove = ChessMove.fromString(params[1] + "->" + params[2]);
+            ChessGame game = gameInfo.game().rehydrate();
+
+            game.
+
+            facade.makeMove(auth.authToken(), gameInfo.gameID(), proposedMove);
+        } catch (ResponseException e) {
+            return "Move could not send to server... try again?";
+        }
     }
 
     private String handleHint(String[] params){
