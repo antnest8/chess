@@ -103,7 +103,7 @@ public class GameClient implements Observer{
             case "leave" -> handleLeave();
             case "move" -> handleMove(lineOps);
             case "resign" -> handleResign();
-            case "hint" -> handleHint();
+            case "hint" -> handleHint(lineOps);
             default -> "Unrecognized input. Type 'help' to see options.";
         };
     }
@@ -356,11 +356,15 @@ public class GameClient implements Observer{
     }
 
     private String handleResign(){
-
+        state = GameState.RESIGN;
+        return "Are you sure you want to resign? (yes/no):";
     }
 
-    private void confirmResign(String line){
-
+    private String confirmResign(String line){
+        if(line.equalsIgnoreCase("yes") || line.equalsIgnoreCase("y")){
+            facade.resign();
+            state = GameState.AUTHORIZED;
+        }
     }
 
 
