@@ -33,6 +33,14 @@ public class GameClient implements Observer{
         facade.registerObserver(this);
     }
 
+
+    /*
+     *                                     -------------------
+     *    /-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/  |     REPL/IO     |  -\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\
+     *                                     -------------------
+     */
+
+
     public void run() {
         state = GameState.UNAUTHORIZED;
         try (Scanner consoleIn = new Scanner(System.in, StandardCharsets.UTF_8)) {
@@ -100,33 +108,17 @@ public class GameClient implements Observer{
         };
     }
 
-    private String handleExit(){
-        String result = "";
-        if(!state.equals(GameState.UNAUTHORIZED)){ //this should be good enough
-            result += handleLogout() + "\n";
-        }
-        state = GameState.EXIT;
-        return result + "Exiting ChessClient...";
+
+    public void notify(ServerMessage message){
+        System.out.println("Received message: " + message.getServerMessageType()); //TODO: implement
     }
 
-    private String handleLogout(){
-        try{
-            facade.logout(auth);
-            auth = null;
-            state = GameState.UNAUTHORIZED;
-        } catch(ServerError e){
-            return "Server Unresponsive: Logout failed.";
-        } catch(ResponseException e){
-            forceExit();
-            return "Fatal Client Error: Client exiting...";
-        }
 
-        return "Logged out succesfully!";
-    }
-
-    private void forceExit(){
-        state = GameState.EXIT;
-    }
+    /*
+     *                                ---------------------------
+     *    /-/-/-/-/-/-/-/-/-/-/-/-/-  | Client Logic: pre-login |  -\-\-\-\-\-\-\-\-\-\-\-\-\-\
+     *                                ---------------------------
+     */
 
     private String unauthOptions(){
         return "ChessClient Options - currently not logged in.\n"
@@ -136,15 +128,18 @@ public class GameClient implements Observer{
                 + "help: displays this text";
     }
 
-    private String authedOptions(){
-        return "ChessClient Options - logged in as "+ auth.username() +".\n"
-                + "exit: exits the program\n"
-                + "logout: log out\n"
-                + "create <game_name>: create a game\n"
-                + "list : list all the games\n"
-                + "play <game_id> <WHITE/BLACK>: join a game to play\n"
-                + "observe <game_id>: displays board of a game\n"
-                + "help: displays this text";
+    private String handleExit(){
+        String result = "";
+        if(!state.equals(GameState.UNAUTHORIZED)){ //this should be good enough
+            result += handleLogout() + "\n";
+        }
+        state = GameState.EXIT;
+        return result + "Exiting ChessClient...";
+    }
+
+
+    private void forceExit(){
+        state = GameState.EXIT;
     }
 
     private String handleRegister(String[] lineOps){
@@ -184,6 +179,41 @@ public class GameClient implements Observer{
             return "Fatal Client Error: exiting...";
         }
     }
+
+
+    /*
+     *                                ----------------------------
+     *    /-/-/-/-/-/-/-/-/-/-/-/-/-  | Client Logic: authorized |  -\-\-\-\-\-\-\-\-\-\-\-\-\-\
+     *                                ----------------------------
+     */
+
+    private String authedOptions(){
+        return "ChessClient Options - logged in as "+ auth.username() +".\n"
+                + "exit: exits the program\n"
+                + "logout: log out\n"
+                + "create <game_name>: create a game\n"
+                + "list : list all the games\n"
+                + "play <game_id> <WHITE/BLACK>: join a game to play\n"
+                + "observe <game_id>: displays board of a game\n"
+                + "help: displays this text";
+    }
+
+    private String handleLogout(){
+        try{
+            facade.logout(auth);
+            auth = null;
+            state = GameState.UNAUTHORIZED;
+        } catch(ServerError e){
+            return "Server Unresponsive: Logout failed.";
+        } catch(ResponseException e){
+            forceExit();
+            return "Fatal Client Error: Client exiting...";
+        }
+
+        return "Logged out succesfully!";
+    }
+
+
 
     private String handleCreateGame(String[] lineOps){
         try{
@@ -292,7 +322,11 @@ public class GameClient implements Observer{
     }
 
 
-    public void notify(ServerMessage message){
-        System.out.println("Received message: " + message.getServerMessageType()); //TODO: implement
-    }
+    /*
+     *                                ----------------------
+     *    /-/-/-/-/-/-/-/-/-/-/-/-/-  | Client Logic: game |  -\-\-\-\-\-\-\-\-\-\-\-\-\-\
+     *                                ----------------------
+     */
+
+
 }
