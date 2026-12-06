@@ -1,5 +1,6 @@
 package service;
 import chess.ChessGame;
+import chess.ChessMove;
 import com.google.gson.Gson;
 import dataaccess.exceptions.DataAccessException;
 import dataaccess.exceptions.GameSpaceTaken;
@@ -244,5 +245,68 @@ public class ServiceTests {
                 ()->svc.joinGame("{\"playerColor\": \"WHI\",\"gameID\": 2}",existingAuth.authToken()),
                 "no error thrown bad color"
         );
+    }
+
+    @Test
+    @Order(16)
+    @DisplayName("getGame success")
+    public void getGameSuccess(){
+        try {
+            Assertions.assertEquals(1, svc.createGame(NEW_GAME));
+            Assertions.assertEquals(new GameData(1, null,
+                            null, "gameName", GAME_START, true),
+                    svc.getGame(1));
+        }catch (Exception e){
+            Assertions.fail("Unexpected Exception: " + e.getMessage());
+        }
+    }
+
+    @Test
+    @Order(16)
+    @DisplayName("getGame failure")
+    public void getGameFailure(){
+        try {
+            Assertions.assertThrows(DataAccessException.class, ()->svc.getGame(3));
+        }catch (Exception e){
+            Assertions.fail("Unexpected Exception: " + e.getMessage());
+        }
+    }
+
+    @Test
+    @Order(19)
+    @DisplayName("End game success")
+    public void endGameSuccess(){
+        try{
+            svc.createGame(NEW_GAME);
+            Assertions.assertDoesNotThrow(()-> svc.finishGame(1));
+            Assertions.assertFalse(svc.getGame(1).running());
+        }catch (Exception e){
+            Assertions.fail("Unexpected Exception: " + e.getMessage());
+        }
+    }
+
+    @Test
+    @Order(18)
+    @DisplayName("make move does what it should")
+    public void makeMoveSuccess(){
+        try{
+            //will it let me do a legal move?
+            svc.createGame(NEW_GAME);
+            Assertions.assertTrue(svc.makeMove(ChessMove.fromString("B2->B4\nPromotion:"), svc.getGame(1)));
+
+            //did it actually move?
+            ChessGame expectedGame = new ChessGame();
+            expectedGame.makeMove(ChessMove.fromString("B2->B4\nPromotion:"));
+            Assertions.assertEquals(expectedGame, svc.getGame(1).game().rehydrate());
+
+            //will it let me move out of turn?
+            Assertions.assertFalse(svc.makeMove(ChessMove.fromString("A2->A4\nPromotion:"), svc.getGame(1)));
+
+            //will it let me move on a finished game?
+            svc.finishGame(1);
+            Assertions.assertFalse(svc.makeMove(ChessMove.fromString("B2->B4\nPromotion:"), svc.getGame(1)));
+        }catch (Exception e){
+            Assertions.fail("Unexpected Exception: " + e.getMessage());
+        }
     }
 }

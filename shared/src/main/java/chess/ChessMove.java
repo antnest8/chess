@@ -55,7 +55,8 @@ public class ChessMove {
         return new ChessMove(
                 ChessPosition.fromString(lines[0].substring(0,2)),
                 ChessPosition.fromString(lines[0].substring(4,6)),
-                ChessPiece.PieceType.valueOf(lines[1].substring(10))
+                lines[1].substring(10).isBlank() ? null :
+                        ChessPiece.PieceType.valueOf(lines[1].substring(10))
         );
 
 

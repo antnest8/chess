@@ -59,6 +59,7 @@ public class ChessPosition {
     }
 
     public static ChessPosition fromString(String str){
+        str = str.toLowerCase();
         if(str.length() != 2){
             throw new IllegalArgumentException(str + " does not represent a chess position");
         }

@@ -133,8 +133,7 @@ public class Server {
 
         if(authorized(ctx)){
             try {
-                String res = new Gson().toJson(Map.of("game",
-                        service.getGame(Integer.parseInt(ctx.queryParam("id")))));
+                String res = new Gson().toJson(service.getGame(Integer.parseInt(ctx.queryParam("id"))));
                 ctx.contentType("application/json");
                 ctx.result(res);
             } catch(DataAccessException ex){

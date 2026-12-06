@@ -60,7 +60,7 @@ public class HttpServerFacade implements Communicator{
 
     public GameData getGame(String authToken, int gameID) throws ResponseException{
 
-        return handleResponse(sendRequest(buildRequest("GET", "/game?" + gameID, Map.of("gameID", gameID), authToken))
+        return handleResponse(sendRequest(buildRequest("GET", "/game?id=" + gameID, Map.of("gameID", gameID), authToken))
                 , GameData.class);
     }
 
