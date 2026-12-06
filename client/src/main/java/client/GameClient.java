@@ -296,13 +296,8 @@ public class GameClient implements Observer{
                 return "Malformed request: Use 'play <game_id>'";
             }
 
-            GameList list = facade.listGames(auth);
-            GameData game = null;
-            for(GameData g : list.games()){
-                if(g.gameID() == Integer.parseInt(lineOps[1])){
-                    game = g;
-                }
-            }
+            GameData game = facade.getGame(auth.authToken(), Integer.parseInt(lineOps[1]));
+
             if(game == null) {
                 return "Game not found! Try again (i.e 'list')";
             }

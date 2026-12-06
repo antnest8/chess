@@ -2,10 +2,7 @@ package Networking;
 
 import chess.ChessMove;
 import client.exceptions.ResponseException;
-import model.AuthData;
-import model.GameList;
-import model.LoginAttempt;
-import model.UserData;
+import model.*;
 
 import java.util.ArrayList;
 
@@ -46,8 +43,8 @@ public class FullCommunicator implements Communicator{
         httpFacade.joinGame(auth, gameID, color);
     }
 
-    public void getGame(String authToken, int gameID) throws ResponseException{
-        httpFacade.getGame(authToken, gameID);
+    public GameData getGame(String authToken, int gameID) throws ResponseException{
+        return httpFacade.getGame(authToken, gameID);
     }
 
     public void registerObserver(Observer obs){
