@@ -1,6 +1,7 @@
 package client;
 
 import Networking.Communicator;
+import Networking.FullCommunicator;
 import Networking.Observer;
 import client.exceptions.*;
 import model.*;
@@ -22,13 +23,14 @@ public class GameClient implements Observer{
     };
     private GameState state;
     private AuthData auth = null;
+    private GameData gameInfo = null;
     private String lastNotification;
 
     //attributes
-    private final Communicator facade;
+    private final FullCommunicator facade;
 
 
-    public GameClient(Communicator facade){
+    public GameClient(FullCommunicator facade){
         this.facade = facade;
         facade.registerObserver(this);
     }
@@ -104,6 +106,7 @@ public class GameClient implements Observer{
             case "move" -> handleMove(lineOps);
             case "resign" -> handleResign();
             case "hint" -> handleHint(lineOps);
+            case "forceexit" -> handleExit(); //for debug mostly...
             default -> "Unrecognized input. Type 'help' to see options.";
         };
     }
@@ -362,8 +365,16 @@ public class GameClient implements Observer{
 
     private String confirmResign(String line){
         if(line.equalsIgnoreCase("yes") || line.equalsIgnoreCase("y")){
-            facade.resign();
-            state = GameState.AUTHORIZED;
+            try {
+                state = GameState.AUTHORIZED;
+                facade.resign(auth.authToken(), gameInfo.gameID());
+                return "Resigned game";
+            } catch(ResponseException ex){
+                return "Failed to resign game: try again";
+            }
+        }else{
+            state = GameState.IN_GAME;
+            return "Returning to game.";
         }
     }
 

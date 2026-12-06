@@ -2,11 +2,12 @@ package client;
 
 
 import Networking.Communicator;
+import Networking.FullCommunicator;
 import Networking.HttpServerFacade;
 
 public class ClientMain {
     public static void main(String[] args) {
-        Communicator facade = new HttpServerFacade("http://localhost:" + 8080);
+        FullCommunicator facade = new FullCommunicator("http://localhost:" + 8080);
         GameClient client = new GameClient(facade);
         client.run();
         System.out.println("Exited. Bye!");

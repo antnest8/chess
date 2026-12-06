@@ -58,6 +58,11 @@ public class HttpServerFacade implements Communicator{
 
     }
 
+    public void getGame(String authToken, int gameID) throws ResponseException{
+        handleResponse(sendRequest(buildRequest("GET", "/game?" + gameID, Map.of("gameID", gameID), authToken))
+                , null);
+    }
+
     private HttpRequest buildRequest(String method, String path, Object body, String authToken){
         var request = HttpRequest.newBuilder()
                 .uri(URI.create(serverUrl + path))

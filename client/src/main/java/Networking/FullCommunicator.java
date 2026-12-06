@@ -46,6 +46,10 @@ public class FullCommunicator implements Communicator{
         httpFacade.joinGame(auth, gameID, color);
     }
 
+    public void getGame(String authToken, int gameID) throws ResponseException{
+        httpFacade.getGame(authToken, gameID);
+    }
+
     public void registerObserver(Observer obs){
         this.wsFacade.registerObserver(obs);
     }
@@ -65,5 +69,7 @@ public class FullCommunicator implements Communicator{
     public void makeMove(String authToken, int gameID, ChessMove move) throws ResponseException{
         wsFacade.makeMove(authToken, gameID, move);
     }
+
+
 
 }
