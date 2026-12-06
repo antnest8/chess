@@ -339,5 +339,29 @@ public class GameClient implements Observer{
                 + "help: displays this text";
     }
 
+    private String handleMove(String[] params){
+
+    }
+
+    private String handleHint(String[] params){
+
+    }
+
+    private String handleReload(){
+
+    }
+
+    private String handleLeave(){
+
+    }
+
+    private String handleResign(){
+
+    }
+
+    private void confirmResign(String line){
+
+    }
+
 
 }
