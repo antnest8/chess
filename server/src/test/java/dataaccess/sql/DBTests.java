@@ -239,6 +239,28 @@ public class DBTests {
         return obj;
     }
 
+    @Test
+    @Order(15)
+    @DisplayName("Finish Game test")
+    public void finishGameTest(){
+        Assertions.assertEquals(1, GAME_DAO.createGame("new_game"));
+        Assertions.assertDoesNotThrow(()-> GAME_DAO.finishGame(1));
+        Assertions.assertEquals(new GameData(1, null, null,
+                        "new_game", GAME_START, false),
+                GAME_DAO.getGame(1)
+                );
+    }
+
+    @Test
+    @Order(16)
+    @DisplayName("List Game filtering")
+    public void listGamesFiltering(){
+        Assertions.assertEquals(1, GAME_DAO.createGame("new_game"));
+        Assertions.assertEquals(2, GAME_DAO.createGame("newer_game"));
+        Assertions.assertDoesNotThrow(()-> GAME_DAO.finishGame(1));
+        Assertions.assertEquals(1, GAME_DAO.listGames().size());
+    }
+
     private void unpoisenConnection(Object dbmInstance) throws ReflectiveOperationException{
         Method loadFromResources = databaseMan.getDeclaredMethod("loadPropertiesFromResources");
         loadFromResources.setAccessible(true);
