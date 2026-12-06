@@ -1,12 +1,10 @@
 package ui;
 
-import chess.ChessBoard;
-import chess.ChessGame;
-import chess.ChessPiece;
-import chess.ChessPosition;
+import chess.*;
 import model.GameData;
 import model.SavedGame;
 
+import java.util.Collection;
 import java.util.Map;
 
 public class BoardRenderer {
@@ -89,5 +87,9 @@ public class BoardRenderer {
     private static String numb(int num){
         return EscapeSequences.SET_BG_COLOR_DARK_GREY + EscapeSequences.RESET_TEXT_COLOR + " " + num + " " +
                 EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.SET_BG_COLOR_DARK_GREY;
+    }
+
+    public static String renderHint(GameData gameInfo, String username, Collection<ChessMove> moves){
+        return render(gameInfo,username); //TODO: add hint rendering
     }
 }

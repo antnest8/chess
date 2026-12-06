@@ -5,6 +5,7 @@ import Networking.FullCommunicator;
 import Networking.Observer;
 import chess.ChessGame;
 import chess.ChessMove;
+import chess.ChessPiece;
 import chess.ChessPosition;
 import client.exceptions.*;
 import model.*;
@@ -356,13 +357,21 @@ public class GameClient implements Observer{
             ChessMove proposedMove = ChessMove.fromString(params[1] + "->" + params[2]);
             ChessGame game = gameInfo.game().rehydrate();
 
-            game.
+            if(game.couldPromote(proposedMove)){
+                facade.makeMove(auth.authToken(), gameInfo.gameID(),
+                        new ChessMove(proposedMove.getStartPosition(), proposedMove.getEndPosition(),
+                                ChessPiece.PieceType.QUEEN));
+            } else{
+                facade.makeMove(auth.authToken(), gameInfo.gameID(), proposedMove);
+            }
+            return "Move Sent";
 
-            facade.makeMove(auth.authToken(), gameInfo.gameID(), proposedMove);
         } catch (ResponseException e) {
             return "Move could not send to server... try again?";
         }
     }
+
+
 
     private String handleHint(String[] params){
         if(params.length < 2){
@@ -374,7 +383,7 @@ public class GameClient implements Observer{
 
         try{
             ChessGame game = gameInfo.game().rehydrate();
-            return BoardRenderer.renderMoves(gameInfo, auth.username(), game.validMoves(ChessPosition.fromString(params[1])));
+            return BoardRenderer.renderHint(gameInfo, auth.username(), game.validMoves(ChessPosition.fromString(params[1])));
         }catch(ArrayIndexOutOfBoundsException ex){
             return ex.getMessage();
         }
