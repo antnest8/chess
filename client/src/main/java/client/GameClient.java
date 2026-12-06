@@ -3,6 +3,8 @@ package client;
 import Networking.Communicator;
 import Networking.FullCommunicator;
 import Networking.Observer;
+import chess.ChessGame;
+import chess.ChessPosition;
 import client.exceptions.*;
 import model.*;
 import ui.BoardRenderer;
@@ -346,7 +348,19 @@ public class GameClient implements Observer{
     }
 
     private String handleHint(String[] params){
+        if(params.length < 2){
+            return "You must specify a piece's position to get move hints\n"
+                    + "i.e hint A1";
+        } else if(params[1].length() != 2){
+            return "Chess positions should be rendered as <column letter><row number> such as A1";
+        }
 
+        try{
+            ChessGame game = gameInfo.game().rehydrate();
+            return BoardRenderer.renderMoves(gameInfo, auth.username(), game.validMoves(ChessPosition.fromString(params[1])));
+        }catch(ArrayIndexOutOfBoundsException ex){
+            return ex.getMessage();
+        }
     }
 
     private String handleReload(){
