@@ -9,7 +9,7 @@ public class ServerNotificationMessage extends ServerMessage{
         this.message = message;
     }
 
-    public String getErrorMessage() {
+    public String getMessage() {
         return message;
     }
 }

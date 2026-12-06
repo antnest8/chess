@@ -1,6 +1,5 @@
 package client;
 
-import Networking.Communicator;
 import Networking.FullCommunicator;
 import Networking.Observer;
 import chess.ChessGame;
@@ -11,7 +10,10 @@ import client.exceptions.*;
 import model.*;
 import ui.BoardRenderer;
 import ui.EscapeSequences;
+import websocket.messages.ServerErrorMessage;
+import websocket.messages.ServerLoadMessage;
 import websocket.messages.ServerMessage;
+import websocket.messages.ServerNotificationMessage;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
@@ -117,7 +119,25 @@ public class GameClient implements Observer{
 
 
     public void notify(ServerMessage message){
-        System.out.println("Received message: " + message.getServerMessageType()); //TODO: implement
+        if(!state.equals(GameState.IN_GAME) && !state.equals(GameState.RESIGN)){
+            System.out.println("WARNING! Recieving Websocket messages outside of game");
+        }else{
+            switch(message.getServerMessageType()){
+                case ServerMessage.ServerMessageType.LOAD_GAME -> {
+                    ServerLoadMessage msg = (ServerLoadMessage) message;
+                    System.out.println(BoardRenderer.render(msg.getGame(), auth.username()));
+                }
+                case ServerMessage.ServerMessageType.NOTIFICATION -> {
+                    ServerNotificationMessage msg = (ServerNotificationMessage) message;
+                    System.out.println(msg.getMessage());
+                }
+                case ServerMessage.ServerMessageType.ERROR -> {
+                    ServerErrorMessage msg = (ServerErrorMessage) message;
+                    System.out.println(msg.getErrorMessage());
+                }
+                default -> System.out.println("Recieved a " + message.getServerMessageType() + " from the server");
+            }
+        }
     }
 
 
