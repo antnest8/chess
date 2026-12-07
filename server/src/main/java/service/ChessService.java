@@ -175,7 +175,7 @@ public class ChessService {
         if(game.isInCheckmate(ChessGame.TeamColor.WHITE)){
             return "WHITE";
         }else if(game.isInCheckmate(ChessGame.TeamColor.BLACK)){
-            return "Black";
+            return "BLACK";
         }else{
             return null;
         }
@@ -206,6 +206,21 @@ public class ChessService {
             return playerColor.equals(ChessGame.TeamColor.valueOf(game.game().currentTurn()));
         }
         return false;
+    }
+
+    public String getPlayerColor(String authToken, int gameID){
+        AuthData auth = authData.getAuth(authToken);
+        GameData game = gameData.getGame(gameID);
+
+        if(isPlayer(authToken, gameID) ) {
+            if (auth.username().equalsIgnoreCase(game.whiteUsername())){
+                return "WHITE";
+            } else{
+                return "BLACK";
+            }
+        }
+
+        return "";
     }
 
     public void finishGame(int gameID){

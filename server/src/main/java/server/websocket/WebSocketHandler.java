@@ -83,14 +83,14 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 //send notification to others
                 String userType;
                 if(service.isPlayer(command.getAuthToken(), command.getGameID())){
-                    userType = "a player.";
+                    userType = "the " + service.getPlayerColor(command.getAuthToken(), command.getGameID()) + " player.";
                 } else{
                     userType = "an observer.";
                 }
                 logger.finer("joining userType: " + userType);
 
                 connections.broadcastAll(command.getGameID(), connection, new ServerNotificationMessage(
-                        service.getUsername(command.getAuthToken()) + "joined the game as " + userType
+                        service.getUsername(command.getAuthToken()) + " joined the game as " + userType
                 ));
             } catch (DataAccessException ex) {
                 sendError(connection, "Game Not Found");
@@ -173,9 +173,16 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             if(checkmated != null){
                 logger.info(checkmated + " is in checkmate");
                 String winner = checkmated.equals("BLACK") ?
-                        "WHITE" : "BLACK";
+                        game.whiteUsername() : game.blackUsername();
+                String loser = checkmated.equals("BLACK") ? game.blackUsername() : game.whiteUsername();
                 connections.broadcastAll(game.gameID(), new ServerNotificationMessage(
-                        checkmated + " is in checkmante!\n" + winner + " wins!"
+                        loser + " (" + checkmated + ") is in checkmate!\n" + winner + " wins!"
+                ));
+                service.finishGame(game.gameID());
+            }else{
+                String username = checked.equals("WHITE") ? game.whiteUsername() : game.blackUsername();
+                connections.broadcastAll(game.gameID(), new ServerNotificationMessage(
+                        username + " (" + checked + ") is in check!"
                 ));
             }
         }

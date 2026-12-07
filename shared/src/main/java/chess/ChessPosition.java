@@ -63,6 +63,9 @@ public class ChessPosition {
         if(str.length() != 2){
             throw new IllegalArgumentException(str + " does not represent a chess position");
         }
+        if(!Character.isDigit(str.charAt(1)) || !Character.isAlphabetic(str.charAt(0))){
+            throw new IllegalArgumentException(str + " does not represent a chess position");
+        }
         return new ChessPosition(Character.getNumericValue(str.charAt(1)), (str.charAt(0) - 'a' + 1));
     }
 

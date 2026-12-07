@@ -102,7 +102,7 @@ public class BoardRenderer {
                     icon = EscapeSequences.EMPTY;
                 } else {
                     if (piece.getTeamColor() == ChessGame.TeamColor.WHITE) {
-                        foreground = EscapeSequences.SET_TEXT_COLOR_GREEN;
+                        foreground = EscapeSequences.SET_TEXT_COLOR_BLUE;
                     } else {
                         foreground = EscapeSequences.SET_TEXT_COLOR_RED;
                     }
@@ -121,8 +121,11 @@ public class BoardRenderer {
                 String icon;
 
                 Collection<ChessPosition> moveEnds = new ArrayList<ChessPosition>();
-                for(ChessMove move : moves){
-                    moveEnds.add(move.getEndPosition());
+
+                if(!moves.isEmpty()) {
+                    for (ChessMove move : moves) {
+                        moveEnds.add(move.getEndPosition());
+                    }
                 }
 
                 if((j + i) % 2 == 0){

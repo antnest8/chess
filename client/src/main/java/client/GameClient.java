@@ -377,6 +377,8 @@ public class GameClient implements Observer, StateSupplier{
                 }
             } catch (ResponseException e) {
                 display.errorMessage("Move could not send to server... try again?");
+            } catch (IllegalArgumentException ex){
+                display.errorMessage(ex.getMessage());
             }
         }
     }
@@ -394,7 +396,7 @@ public class GameClient implements Observer, StateSupplier{
         try{
             ChessGame game = gameInfo.game().rehydrate();
             display.showhint(game.validMoves(ChessPosition.fromString(params[1])));
-        }catch(ArrayIndexOutOfBoundsException ex){
+        }catch(ArrayIndexOutOfBoundsException | IllegalArgumentException ex){
             display.errorMessage(ex.getMessage());
         }
     }
