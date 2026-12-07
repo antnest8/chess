@@ -32,7 +32,7 @@ public class ConsoleRenderer {
     }
 
     private void displayBoard(GameData game){
-        BoardRenderer.render(game, supplier.getUsername());
+        System.out.println(BoardRenderer.render(game, supplier.getUsername()));
     }
 
     /*
@@ -47,7 +47,7 @@ public class ConsoleRenderer {
                 |♔♕♗♘♖♙ Welcome to ChessClient ♟♜♞♝♛♚|
                 ---------------------------------------------
                 
-                            242m (type 'help' if needed) [39m
+                        \u001B[38;5;242m (type 'help' if needed) \u001B[39m
                             
                 """);
 
@@ -117,6 +117,7 @@ public class ConsoleRenderer {
 
     public void unauthOptions(){
         System.out.print(EscapeSequences.ERASE_SCREEN);
+
         System.out.println("ChessClient Options - currently not logged in.\n"
                 + EscapeSequences.SET_TEXT_COLOR_GREEN + " - exit:"
                 + EscapeSequences.RESET_TEXT_COLOR + " exits the program\n"

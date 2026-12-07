@@ -4,7 +4,6 @@ import chess.ChessMove;
 import client.exceptions.ResponseException;
 import model.*;
 
-import java.util.ArrayList;
 
 public class FullCommunicator implements Communicator{
     private final HttpServerFacade httpFacade;
