@@ -193,8 +193,8 @@ public class ConsoleRenderer {
 
     public void websocketLoad(GameData game){
         System.out.print(EscapeSequences.ERASE_SCREEN);
-        lastNotification = "Game Updated recieved from server!";
         displayBoard(game);
+        inputMessage();
     }
 
     public void websocketNotify(String msg){

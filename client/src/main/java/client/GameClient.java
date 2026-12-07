@@ -377,7 +377,6 @@ public class GameClient implements Observer, StateSupplier{
                 } else {
                     facade.makeMove(auth.authToken(), gameInfo.gameID(), proposedMove);
                 }
-                display.successMessage("Move Sent");
             } catch (ResponseException e) {
                 display.errorMessage("Move could not send to server... try again?");
             }
