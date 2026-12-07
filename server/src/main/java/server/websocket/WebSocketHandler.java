@@ -68,7 +68,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void connect(Connection connection, UserGameCommand command){
-        logger.fine("Parsed to CONNECT message. From: " + command.getUsername());
+        logger.fine("Parsed to CONNECT message. From: " + service.getUsername(command.getAuthToken()));
 
         try {
             try {
@@ -82,8 +82,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
                 //send notification to others
                 String userType;
-                if(command.getUsername().equalsIgnoreCase(game.whiteUsername()) ||
-                        command.getUsername().equalsIgnoreCase(game.blackUsername())){
+                if(service.isPlayer(command.getAuthToken(), command.getGameID())){
                     userType = "a player.";
                 } else{
                     userType = "an observer.";
@@ -91,7 +90,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 logger.finer("joining userType: " + userType);
 
                 connections.broadcastAll(command.getGameID(), connection, new ServerNotificationMessage(
-                        command.getUsername() + "joined the game as " + userType
+                        service.getUsername(command.getAuthToken()) + "joined the game as " + userType
                 ));
             } catch (DataAccessException ex) {
                 sendError(connection, "Game Not Found");
@@ -107,7 +106,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
         connections.remove(connection, command.getGameID());
         connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
-                command.getUsername() + "has left the game"
+                service.getUsername(command.getAuthToken()) + "has left the game"
         ));
     }
 
@@ -122,7 +121,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             }else {
 
                 connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
-                        command.getUsername() + "has resigned.\n"
+                        service.getUsername(command.getAuthToken()) + "has resigned.\n"
                 ));
                 connections.remove(connection, command.getGameID());
 
@@ -154,7 +153,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                             game
                     )); //make sure this actually works and that I don't have to service.getGame() again
                     connections.broadcastAll(command.getGameID(), connection,
-                            new ServerNotificationMessage(command.getUsername() + " moved " + command.getMove()));
+                            new ServerNotificationMessage(service.getUsername(command.getAuthToken()) + " moved " + command.getMove()));
 
                     checkChecking(game);
                 }
@@ -199,6 +198,4 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             default -> new Gson().fromJson(ctx.message(), UserGameCommand.class);
         };
     }
-
-
 }

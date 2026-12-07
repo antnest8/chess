@@ -188,6 +188,11 @@ public class ChessService {
         return auth.username().equals(game.blackUsername()) || auth.username().equals(game.whiteUsername());
     }
 
+    public String getUsername(String authToken){
+        AuthData auth = authData.getAuth(authToken);
+        return auth.username();
+    }
+
     public boolean isPlayersTurn(String authToken, int gameID){
         AuthData auth = authData.getAuth(authToken);
         GameData game = gameData.getGame(gameID);

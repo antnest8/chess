@@ -18,18 +18,13 @@ public class UserGameCommand {
 
     private final Integer gameID;
 
-    private final String username;
-
     public UserGameCommand(CommandType commandType, String authToken, Integer gameID) {
-        this(commandType, authToken, gameID, "");
-    }
-
-    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, String username){
         this.commandType = commandType;
         this.authToken = authToken;
         this.gameID = gameID;
-        this.username = username;
     }
+
+
 
     public enum CommandType {
         CONNECT,
@@ -50,9 +45,6 @@ public class UserGameCommand {
         return gameID;
     }
 
-    public String getUsername(){
-        return username;
-    }
 
     @Override
     public boolean equals(Object o) {
