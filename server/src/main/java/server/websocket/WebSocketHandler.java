@@ -106,7 +106,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
         connections.remove(connection, command.getGameID());
         connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
-                service.getUsername(command.getAuthToken()) + "has left the game"
+                service.getUsername(command.getAuthToken()) + " has left the game"
         ));
     }
 
@@ -121,7 +121,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             }else {
 
                 connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
-                        service.getUsername(command.getAuthToken()) + "has resigned.\n"
+                        service.getUsername(command.getAuthToken()) + " has resigned.\n"
                 ));
                 connections.remove(connection, command.getGameID());
 

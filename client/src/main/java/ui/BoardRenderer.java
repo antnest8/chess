@@ -170,14 +170,14 @@ public class BoardRenderer {
     private static void flattenBoard(StringBuilder boardStr, String[][] board, boolean isWhite){
         if(!isWhite){
             for(int j = 0; j < 10; j++){
-                for(int i = 0; i < 10; i++){
+                for(int i = 9; i > -1; i--){
                     boardStr.append(board[j][i]);
                 }
                 boardStr.append("\n");
             }
         }else{
             for(int j = 9; j > -1; j--){
-                for(int i = 9; i > -1; i--){
+                for(int i = 0; i < 10; i++){
                     boardStr.append(board[j][i]);
                 }
                 boardStr.append("\n");

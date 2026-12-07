@@ -1,5 +1,6 @@
 package chess;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Objects;
 
@@ -75,7 +76,7 @@ public class ChessGame {
 
             return pieceMoves;
         }else{
-            return null;
+            return new ArrayList<ChessMove>();
         }
     }
 
