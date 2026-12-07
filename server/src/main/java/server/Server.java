@@ -19,7 +19,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class Server {
-    private static final org.slf4j.Logger log = LoggerFactory.getLogger(Server.class);
     static Logger logger = Logger.getLogger(Server.class.getName());
 
     private final Javalin javalin;
