@@ -423,6 +423,7 @@ public class GameClient implements Observer{
     private String handleLeave(){
         try{
             facade.leave(auth.authToken(), gameInfo.gameID());
+            state = GameState.AUTHORIZED;
             return "Game left";
         } catch (ResponseException e) {
             return "Leaving game failed. Server unresponsive... try again?";
