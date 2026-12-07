@@ -156,24 +156,28 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     connections.broadcastAll(command.getGameID(), connection,
                             new ServerNotificationMessage(command.getUsername() + " moved " + command.getMove()));
 
-                    String checked = service.isChecked(game);
-                    if(checked != null){
-                        logger.info(checked + " is in check");
-                        //I probably need to send a message for check too
-                        String checkmated = service.isInCheckmate(game);
-                        if(checkmated != null){
-                            logger.info(checkmated + " is in checkmate");
-                            String winner = checkmated.equals("BLACK") ?
-                                    "WHITE" : "BLACK";
-                            connections.broadcastAll(command.getGameID(), new ServerNotificationMessage(
-                                    checkmated + " is in checkmante!\n" + winner + " wins!"
-                            ));
-                        }
-                    }
+                    checkChecking(game);
                 }
 
             } catch (DataAccessException e) {
                 sendError(connection, "Game Not Found");
+            }
+        }
+    }
+
+    private void checkChecking(GameData game){
+        String checked = service.isChecked(game);
+        if(checked != null){
+            logger.info(checked + " is in check");
+            //I probably need to send a message for check too
+            String checkmated = service.isInCheckmate(game);
+            if(checkmated != null){
+                logger.info(checkmated + " is in checkmate");
+                String winner = checkmated.equals("BLACK") ?
+                        "WHITE" : "BLACK";
+                connections.broadcastAll(game.gameID(), new ServerNotificationMessage(
+                        checkmated + " is in checkmante!\n" + winner + " wins!"
+                ));
             }
         }
     }
@@ -195,4 +199,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             default -> new Gson().fromJson(ctx.message(), UserGameCommand.class);
         };
     }
+
+
 }

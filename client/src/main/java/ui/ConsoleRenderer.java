@@ -27,7 +27,8 @@ public class ConsoleRenderer {
         }
         String username = supplier.getUsername();
         String name = username != null ? username : "no user";
-        System.out.print("\n\nChessClient" +  EscapeSequences.WHITE_PAWN +"(User: " + EscapeSequences.SET_TEXT_ITALIC + name + EscapeSequences.RESET_TEXT_ITALIC
+        System.out.print("\n\nChessClient" +  EscapeSequences.WHITE_PAWN +"(User: "
+                + EscapeSequences.SET_TEXT_ITALIC + name + EscapeSequences.RESET_TEXT_ITALIC
                 + ") >>"
         );
     }

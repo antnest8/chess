@@ -1,4 +1,4 @@
-package Networking;
+package networking;
 
 import chess.ChessMove;
 import client.exceptions.ResponseException;
@@ -16,8 +16,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
-
-import static com.google.gson.internal.bind.TypeAdapters.URI;
 
 public class WebSocketFacade extends Endpoint {
     private final ArrayList<Observer> registeredObservers = new ArrayList<>();

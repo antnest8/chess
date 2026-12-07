@@ -1,12 +1,10 @@
-package Networking;
+package networking;
 
 import client.exceptions.ResponseException;
 import model.AuthData;
 import model.GameList;
 import model.LoginAttempt;
 import model.UserData;
-
-import java.util.Map;
 
 public interface Communicator {
     public void clear() throws ResponseException;

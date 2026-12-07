@@ -1,4 +1,4 @@
-package Networking;
+package networking;
 
 import client.exceptions.*;
 import com.google.gson.Gson;

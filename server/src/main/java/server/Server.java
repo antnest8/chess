@@ -57,9 +57,9 @@ public class Server {
                 .post("/game", this::createGame)
                 .put("/game", this::joinGame)
                 .ws("/ws", (ws -> {
-                    ws.onConnect(webSocketHandler);
-                    ws.onMessage(webSocketHandler);
-                    ws.onClose(webSocketHandler);
+                    ws.onConnect(webSocketHandler::handleConnect);
+                    ws.onMessage(webSocketHandler::handleMessage);
+                    ws.onClose(webSocketHandler::handleClose);
                 }))
                 .exception(RuntimeException.class, this::runtimeHandler);
 

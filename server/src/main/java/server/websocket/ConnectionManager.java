@@ -24,12 +24,11 @@ import java.util.logging.Logger;
  * Broadcasting is best effort: a failed connection is dropped and never stops the others.
  */
 public class ConnectionManager {
-    private static final org.slf4j.Logger log = LoggerFactory.getLogger(ConnectionManager.class);
     private final Map<Integer, ArrayList<Connection>> games = new ConcurrentHashMap<>();
 
     static Logger logger;
 
-    static {
+    public ConnectionManager(){
         logger = Logger.getLogger(ConnectionManager.class.getName());
         logger.setLevel(Level.INFO);
     }

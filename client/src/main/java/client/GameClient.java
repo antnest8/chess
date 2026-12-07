@@ -1,7 +1,7 @@
 package client;
 
-import Networking.FullCommunicator;
-import Networking.Observer;
+import networking.FullCommunicator;
+import networking.Observer;
 import chess.ChessGame;
 import chess.ChessMove;
 import chess.ChessPiece;
@@ -267,7 +267,7 @@ public class GameClient implements Observer, StateSupplier{
         try{
             StringBuilder result = new StringBuilder();
             GameList list = facade.listGames(auth);
-            //TODO:make this a display fucntion
+
             for(GameData game : list.games()){
                 result.append(game.gameID()).append(". ");
                 result.append("Name: ").append(game.gameName());

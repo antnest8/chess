@@ -1,7 +1,7 @@
 package client;
 
 
-import Networking.FullCommunicator;
+import networking.FullCommunicator;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;

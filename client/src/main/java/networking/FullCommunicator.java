@@ -1,4 +1,4 @@
-package Networking;
+package networking;
 
 import chess.ChessMove;
 import client.exceptions.ResponseException;
