@@ -226,127 +226,129 @@ public class GameClient implements Observer, StateSupplier{
 
 
 
-    private String handleLogout(){
+    private void handleLogout(){
         try{
             facade.logout(auth);
             auth = null;
             state = GameState.UNAUTHORIZED;
         } catch(ServerError e){
-            return "Server Unresponsive: Logout failed.";
+            display.errorMessage("Server Unresponsive: Logout failed.");
         } catch(ResponseException e){
             forceExit();
-            return "Fatal Client Error: Client exiting...";
+            display.errorMessage("Fatal Client Error: Client exiting...");
         }
 
-        return "Logged out succesfully!";
+        display.successMessage("Logged out succesfully!");
     }
 
 
 
-    private String handleCreateGame(String[] lineOps){
+    private void handleCreateGame(String[] lineOps){
         try{
             if(lineOps.length < 2) {
-                return "Malformed request: Use 'create <game_name>'";
-            }
+                display.errorMessage("Malformed request: Use 'create <game_name>'");
+            }else{
             facade.createGame(auth, lineOps[1]);
-            return "Game created! Use 'list' to see open games";
+            display.successMessage("Game created! Use 'list' to see open games");
+            }
         } catch(UnauthorizedError e){
             state = GameState.UNAUTHORIZED;
             auth = null;
-            return "Unauthorized! Re-login please";
+            display.errorMessage("Unauthorized! Re-login please");
         } catch(ServerError e){
-            return "Unknown Server Error: Try again or check connection";
+            display.errorMessage("Unknown Server Error: Try again or check connection");
         } catch(ResponseException e){
             forceExit();
-            return "Fatal Client Error: exiting...";
+            display.errorMessage("Fatal Client Error: exiting...");
         }
     }
 
-    private String handleListGame(){
+    private void handleListGame(){
         try{
             StringBuilder result = new StringBuilder();
             GameList list = facade.listGames(auth);
+            //TODO:make this a display fucntion
             for(GameData game : list.games()){
                 result.append(game.gameID()).append(". ");
                 result.append("Name: ").append(game.gameName());
                 result.append(" White: ").append(game.whiteUsername()).append(" Black: ").append(game.blackUsername());
                 result.append("\n");
             }
-            return "Games:\n" + result;
+            display.successMessage("Games:\n" + result);
         } catch(UnauthorizedError e){
             state = GameState.UNAUTHORIZED;
             auth = null;
-            return "Unauthorized! Re-login please";
+            display.errorMessage("Unauthorized! Re-login please");
         } catch(ServerError e){
-            return "Unknown Server Error: Try again or check connection";
+            display.errorMessage("Unknown Server Error: Try again or check connection");
         } catch(ResponseException e){
             forceExit();
-            return "Fatal Client Error: exiting...";
+            display.errorMessage("Fatal Client Error: exiting...");
         }
     }
 
-    private String handleJoinGame(String[] lineOps){
+    private void handleJoinGame(String[] lineOps){
         try{
             if(lineOps.length < 3) {
-                return "Malformed request: Use 'play <game_id> <WHITE/BLACK>'";
+                display.errorMessage("Malformed request: Use 'play <game_id> <WHITE/BLACK>'");
+            }else if(!"WHITE".equalsIgnoreCase(lineOps[2]) && !"BLACK".equalsIgnoreCase(lineOps[2])){
+                display.errorMessage("Unable to parse " + lineOps[2] + " as WHITE or BLACK. Please try again.");
+            }else {
+
+                facade.joinGame(auth, Integer.parseInt(lineOps[1]), lineOps[2].toUpperCase());
+                facade.connect(auth.authToken(), Integer.parseInt(lineOps[1]));
+                state = GameState.IN_GAME;
+                gameInfo = facade.getGame(auth.authToken(), Integer.parseInt(lineOps[1]));
+
+                display.successMessage("Game joined! (note: use 'observe' to see board for now)");
             }
-
-            if(!"WHITE".equalsIgnoreCase(lineOps[2]) && !"BLACK".equalsIgnoreCase(lineOps[2])){
-                return "Unable to parse " + lineOps[2] + " as WHITE or BLACK. Please try again.";
-            }
-
-            facade.joinGame(auth, Integer.parseInt(lineOps[1]), lineOps[2].toUpperCase());
-            facade.connect(auth.authToken(), Integer.parseInt(lineOps[1]));
-            state = GameState.IN_GAME;
-            gameInfo = facade.getGame(auth.authToken(), Integer.parseInt(lineOps[1]));
-
-            return "Game joined! (note: use 'observe' to see board for now)";
         } catch(UnauthorizedError e){
             state = GameState.UNAUTHORIZED;
             auth = null;
-            return "Unauthorized! Re-login please";
+            display.errorMessage("Unauthorized! Re-login please");
 
         } catch(GameNotFoundError e){
-            return "Game not found! Please use the correct ID (i.e 'list')";
+            display.errorMessage("Game not found! Please use the correct ID (i.e 'list')");
 
         } catch(NameTakenError e){
-            return "Player color already taken. Please check available spaces with 'list'.";
+            display.errorMessage("Player color already taken. Please check available spaces with 'list'.");
         }catch(ServerError e){
-            return "Unknown Server Error: Try again or check connection";
+            display.errorMessage("Unknown Server Error: Try again or check connection");
         } catch(ResponseException e){
             forceExit();
-            return "Fatal Client Error: exiting...";
+            display.errorMessage("Fatal Client Error: exiting...");
         }
     }
 
-    private String handleObserveGame(String[] lineOps){
+    private void handleObserveGame(String[] lineOps){
         try{
             if(lineOps.length < 2) {
-                return "Malformed request: Use 'play <game_id>'";
+                display.errorMessage("Malformed request: Use 'play <game_id>'");
+            }else {
+
+                gameInfo = facade.getGame(auth.authToken(), Integer.parseInt(lineOps[1]));
+                facade.connect(auth.authToken(), Integer.parseInt(lineOps[1]));
+                state = GameState.IN_GAME;
+
+                if (gameInfo == null) {
+                    display.errorMessage("Game not found! Try again (i.e 'list')");
+                }else {
+
+
+                    display.successMessage(BoardRenderer.render(gameInfo, auth.username()));
+                }
             }
-
-            gameInfo = facade.getGame(auth.authToken(), Integer.parseInt(lineOps[1]));
-            facade.connect(auth.authToken(), Integer.parseInt(lineOps[1]));
-            state = GameState.IN_GAME;
-
-            if(gameInfo == null) {
-                return "Game not found! Try again (i.e 'list')";
-            }
-
-
-
-            return BoardRenderer.render(gameInfo, auth.username());
         } catch(UnauthorizedError e){
             state = GameState.UNAUTHORIZED;
             auth = null;
-            return "Unauthorized! Re-login please";
+            display.errorMessage("Unauthorized! Re-login please");
         } catch(GameNotFoundError e){
-            return "Game not found! Please use the correct ID (i.e 'list')";
+            display.errorMessage("Game not found! Please use the correct ID (i.e 'list')");
         }catch(ServerError e){
-            return "Unknown Server Error: Try again or check connection";
+            display.errorMessage("Unknown Server Error: Try again or check connection");
         } catch(ResponseException e){
             forceExit();
-            return "Fatal Client Error: exiting...";
+            display.errorMessage("Fatal Client Error: exiting...");
         }
     }
 
