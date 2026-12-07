@@ -5,10 +5,8 @@ import Networking.Observer;
 import chess.ChessGame;
 import chess.ChessMove;
 import chess.ChessPiece;
-import chess.ChessPosition;
 import client.exceptions.*;
 import model.*;
-import ui.BoardRenderer;
 import ui.ConsoleRenderer;
 import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerLoadMessage;
@@ -31,12 +29,10 @@ public class GameClient implements Observer, StateSupplier{
     private GameState state;
     private AuthData auth = null;
     private GameData gameInfo = null;
-    private String lastNotification;
-    private ConsoleRenderer display;
 
-    private Logger logger = Logger.getLogger(GameClient.class.getName());
-
-    //attributes
+    //final components
+    private final Logger logger = Logger.getLogger(GameClient.class.getName());
+    private final ConsoleRenderer display;
     private final FullCommunicator facade;
 
 
@@ -56,6 +52,10 @@ public class GameClient implements Observer, StateSupplier{
         }else{
             return auth.username();
         }
+    }
+
+    public GameData getGame(){
+        return gameInfo;
     }
 
 
@@ -142,15 +142,15 @@ public class GameClient implements Observer, StateSupplier{
             switch(message.getServerMessageType()){
                 case ServerMessage.ServerMessageType.LOAD_GAME -> {
                     ServerLoadMessage msg = (ServerLoadMessage) message;
-                    System.out.println(BoardRenderer.render(msg.getGame(), auth.username()));
+                    display.websocketLoad(msg.getGame());
                 }
                 case ServerMessage.ServerMessageType.NOTIFICATION -> {
                     ServerNotificationMessage msg = (ServerNotificationMessage) message;
-                    System.out.println(msg.getMessage());
+                    display.websocketNotify(msg.getMessage());
                 }
                 case ServerMessage.ServerMessageType.ERROR -> {
                     ServerErrorMessage msg = (ServerErrorMessage) message;
-                    System.out.println(msg.getErrorMessage());
+                    display.websocketError(msg.getErrorMessage());
                 }
                 default -> System.out.println("Recieved a " + message.getServerMessageType() + " from the server");
             }
@@ -396,7 +396,7 @@ public class GameClient implements Observer, StateSupplier{
 
         try{
             ChessGame game = gameInfo.game().rehydrate();
-            return BoardRenderer.renderHint(gameInfo, auth.username(), game.validMoves(ChessPosition.fromString(params[1])));
+            display.showhint();
         }catch(ArrayIndexOutOfBoundsException ex){
             display.errorMessage(ex.getMessage());
         }
@@ -405,7 +405,7 @@ public class GameClient implements Observer, StateSupplier{
     private void handleReload(){
         try{
             gameInfo = facade.getGame(auth.authToken(), gameInfo.gameID());
-            return BoardRenderer.render(gameInfo, auth.username());
+            display.successMessage("Reloaded game!");
         } catch (ResponseException e) {
             display.errorMessage("Game reload failed. Server unresponsive... try again?");
         }
@@ -421,9 +421,9 @@ public class GameClient implements Observer, StateSupplier{
         }
     }
 
-    private String handleResign(){
+    private void handleResign(){
         state = GameState.RESIGN;
-        return "Are you sure you want to resign? (yes/no):";
+        display.resignConfirmation();
     }
 
     private void confirmResign(String line){

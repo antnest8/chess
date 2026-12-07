@@ -2,7 +2,8 @@ package ui;
 
 import client.GameClient;
 import client.StateSupplier;
-import websocket.messages.ServerMessage;
+import model.GameData;
+
 
 public class ConsoleRenderer {
     private String lastNotification;
@@ -71,6 +72,33 @@ public class ConsoleRenderer {
                 + EscapeSequences.RESET_TEXT_COLOR
                 + "\n\n");
         inputMessage();
+    }
+
+    /*
+     *                                ----------------------
+     *    /-/-/-/-/-/-/-/-/-/-/-/-/-  | gameplay functions |  -\-\-\-\-\-\-\-\-\-\-\-\-\-\
+     *                                ----------------------
+     */
+
+    public void showhint(){
+        System.out.print(EscapeSequences.ERASE_SCREEN);
+
+        if(supplier.getState() == GameClient.GameState.IN_GAME){
+            //TODO:impliment
+        }
+
+        inputMessage();
+    }
+
+    public void resignConfirmation(){
+        System.out.print(EscapeSequences.ERASE_SCREEN);
+        System.out.print("""
+                ---------------------------------------------
+                | Are you sure you want to resign this game?|
+                |      type (yes/no) or (Y/N)               |
+                ---------------------------------------------
+                
+                >>>""");
     }
 
 
@@ -142,5 +170,36 @@ public class ConsoleRenderer {
      *    /-/-/-/-/-/-/-/-/-/-/-/-/-  |  Websocket methods |  -\-\-\-\-\-\-\-\-\-\-\-\-\-\
      *                                ----------------------
      */
+
+    public void websocketError(String msg){
+        System.out.print(EscapeSequences.ERASE_SCREEN);
+        //this is hacky and I like it
+        lastNotification = EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.SET_TEXT_COLOR_RED + msg;
+
+        if(supplier.getState() == GameClient.GameState.IN_GAME){
+            displayBoard();
+        }
+
+        inputMessage();
+    }
+
+    public void websocketLoad(GameData game){
+        System.out.print(EscapeSequences.ERASE_SCREEN);
+        lastNotification = "Game Updated recieved from server!";
+        displayBoard(game);
+    }
+
+    public void websocketNotify(String msg){
+        System.out.print(EscapeSequences.ERASE_SCREEN);
+        lastNotification = msg;
+
+        if(supplier.getState() == GameClient.GameState.IN_GAME){
+            displayBoard();
+        }
+
+        inputMessage();
+    }
+
+
 
 }
