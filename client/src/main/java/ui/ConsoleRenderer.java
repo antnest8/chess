@@ -19,14 +19,15 @@ public class ConsoleRenderer {
 
     private void inputMessage(){
 
-        String message = lastNotification != null ? lastNotification : "No messages have been received";
+        if(supplier.getState() == GameClient.GameState.IN_GAME) {
+            String message = lastNotification != null ? lastNotification : "No messages have been received";
 
-        System.out.print("Last Notification: " + EscapeSequences.SET_TEXT_COLOR_BLUE + message
-                + EscapeSequences.RESET_TEXT_COLOR
-                + "\n\n");
+            System.out.print("Last Notification: " + EscapeSequences.SET_TEXT_COLOR_BLUE + message
+                    + EscapeSequences.RESET_TEXT_COLOR);
+        }
         String username = supplier.getUsername();
         String name = username != null ? username : "no user";
-        System.out.print("ChessClient" +  EscapeSequences.WHITE_PAWN +"(User: " + EscapeSequences.SET_TEXT_ITALIC + name + EscapeSequences.RESET_TEXT_ITALIC
+        System.out.print("\n\nChessClient" +  EscapeSequences.WHITE_PAWN +"(User: " + EscapeSequences.SET_TEXT_ITALIC + name + EscapeSequences.RESET_TEXT_ITALIC
                 + ") >>"
         );
     }

@@ -137,9 +137,7 @@ public class GameClient implements Observer, StateSupplier{
 
 
     public void notify(ServerMessage message){
-        if(!state.equals(GameState.IN_GAME) && !state.equals(GameState.RESIGN)){
-            logger.warning("WARNING! Recieving Websocket messages outside of game");
-        }else{
+        if(state.equals(GameState.IN_GAME) || state.equals(GameState.RESIGN)){
             switch(message.getServerMessageType()){
                 case ServerMessage.ServerMessageType.LOAD_GAME -> {
                     ServerLoadMessage msg = (ServerLoadMessage) message;
