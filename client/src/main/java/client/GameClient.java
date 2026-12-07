@@ -5,6 +5,7 @@ import Networking.Observer;
 import chess.ChessGame;
 import chess.ChessMove;
 import chess.ChessPiece;
+import chess.ChessPosition;
 import client.exceptions.*;
 import model.*;
 import ui.ConsoleRenderer;
@@ -396,7 +397,7 @@ public class GameClient implements Observer, StateSupplier{
 
         try{
             ChessGame game = gameInfo.game().rehydrate();
-            display.showhint();
+            display.showhint(game.validMoves(ChessPosition.fromString(params[1])));
         }catch(ArrayIndexOutOfBoundsException ex){
             display.errorMessage(ex.getMessage());
         }

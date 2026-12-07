@@ -1,13 +1,16 @@
 package ui;
 
+import chess.ChessMove;
 import client.GameClient;
 import client.StateSupplier;
 import model.GameData;
 
+import java.util.Collection;
+
 
 public class ConsoleRenderer {
     private String lastNotification;
-    private StateSupplier supplier;
+    private final StateSupplier supplier;
 
     public ConsoleRenderer(StateSupplier supplier){
         this.supplier = supplier;
@@ -25,8 +28,8 @@ public class ConsoleRenderer {
         );
     }
 
-    private void displayBoard(){
-        //TODO: implement
+    private void displayBoard(GameData game){
+        BoardRenderer.render(game, supplier.getUsername());
     }
 
     /*
@@ -52,7 +55,7 @@ public class ConsoleRenderer {
         System.out.print(EscapeSequences.ERASE_SCREEN);
 
         if(supplier.getState() == GameClient.GameState.IN_GAME){
-            displayBoard();
+            displayBoard(supplier.getGame());
         }
 
         System.out.print(EscapeSequences.SET_TEXT_COLOR_RED + msg
@@ -65,7 +68,7 @@ public class ConsoleRenderer {
         System.out.print(EscapeSequences.ERASE_SCREEN);
 
         if(supplier.getState() == GameClient.GameState.IN_GAME){
-            displayBoard();
+            displayBoard(supplier.getGame());
         }
 
         System.out.print(EscapeSequences.SET_TEXT_COLOR_GREEN + msg
@@ -80,11 +83,11 @@ public class ConsoleRenderer {
      *                                ----------------------
      */
 
-    public void showhint(){
+    public void showhint(Collection<ChessMove> moves){
         System.out.print(EscapeSequences.ERASE_SCREEN);
 
         if(supplier.getState() == GameClient.GameState.IN_GAME){
-            //TODO:impliment
+            BoardRenderer.renderHint(supplier.getGame(), supplier.getUsername(), moves);
         }
 
         inputMessage();
@@ -177,7 +180,7 @@ public class ConsoleRenderer {
         lastNotification = EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.SET_TEXT_COLOR_RED + msg;
 
         if(supplier.getState() == GameClient.GameState.IN_GAME){
-            displayBoard();
+            displayBoard(supplier.getGame());
         }
 
         inputMessage();
@@ -194,7 +197,7 @@ public class ConsoleRenderer {
         lastNotification = msg;
 
         if(supplier.getState() == GameClient.GameState.IN_GAME){
-            displayBoard();
+            displayBoard(supplier.getGame());
         }
 
         inputMessage();
