@@ -32,7 +32,7 @@ public class ConsoleRenderer {
     }
 
     private void displayBoard(GameData game){
-        System.out.println(BoardRenderer.render(game, supplier.getUsername()));
+        System.out.println("\n\n" + BoardRenderer.render(game, supplier.getUsername()));
     }
 
     /*
@@ -91,7 +91,7 @@ public class ConsoleRenderer {
         System.out.print(EscapeSequences.ERASE_SCREEN);
 
         if(supplier.getState() == GameClient.GameState.IN_GAME){
-            BoardRenderer.renderHint(supplier.getGame(), supplier.getUsername(), moves);
+            System.out.println("\n\n" + BoardRenderer.renderHint(supplier.getGame(), supplier.getUsername(), moves));
         }
 
         inputMessage();

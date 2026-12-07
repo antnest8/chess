@@ -143,6 +143,7 @@ public class GameClient implements Observer, StateSupplier{
             switch(message.getServerMessageType()){
                 case ServerMessage.ServerMessageType.LOAD_GAME -> {
                     ServerLoadMessage msg = (ServerLoadMessage) message;
+                    gameInfo = msg.getGame();
                     display.websocketLoad(msg.getGame());
                 }
                 case ServerMessage.ServerMessageType.NOTIFICATION -> {
@@ -300,8 +301,6 @@ public class GameClient implements Observer, StateSupplier{
                 facade.connect(auth.authToken(), Integer.parseInt(lineOps[1]));
                 state = GameState.IN_GAME;
                 gameInfo = facade.getGame(auth.authToken(), Integer.parseInt(lineOps[1]));
-
-                display.successMessage("Game joined! (note: use 'observe' to see board for now)");
             }
         } catch(UnauthorizedError e){
             state = GameState.UNAUTHORIZED;
