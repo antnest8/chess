@@ -332,10 +332,6 @@ public class GameClient implements Observer, StateSupplier{
 
                 if (gameInfo == null) {
                     display.errorMessage("Game not found! Try again (i.e 'list')");
-                }else {
-
-
-                    display.successMessage(BoardRenderer.render(gameInfo, auth.username()));
                 }
             }
         } catch(UnauthorizedError e){
@@ -362,66 +358,66 @@ public class GameClient implements Observer, StateSupplier{
 
 
 
-    private String handleMove(String[] params){
+    private void handleMove(String[] params){
         if(params.length < 3){
-            return "You must specify a pieces start position and end position\n"
-                    + "i.e move A1 C5";
+            display.errorMessage("You must specify a pieces start position and end position\n"
+                    + "i.e move A1 C5");
         } else if(params[1].length() != 2 || params[2].length() != 2){
-            return "Chess positions should be rendered as <column letter><row number> such as A1";
-        }
+            display.errorMessage("Chess positions should be rendered as <column letter><row number> such as A1");
+        } else {
 
-        try{
-            ChessMove proposedMove = ChessMove.fromString(params[1] + "->" + params[2] + "\nPromotion:");
-            ChessGame game = gameInfo.game().rehydrate();
+            try {
+                ChessMove proposedMove = ChessMove.fromString(params[1] + "->" + params[2] + "\nPromotion:");
+                ChessGame game = gameInfo.game().rehydrate();
 
-            if(game.couldPromote(proposedMove)){
-                facade.makeMove(auth.authToken(), gameInfo.gameID(),
-                        new ChessMove(proposedMove.getStartPosition(), proposedMove.getEndPosition(),
-                                ChessPiece.PieceType.QUEEN));
-            } else{
-                facade.makeMove(auth.authToken(), gameInfo.gameID(), proposedMove);
+                if (game.couldPromote(proposedMove)) {
+                    facade.makeMove(auth.authToken(), gameInfo.gameID(),
+                            new ChessMove(proposedMove.getStartPosition(), proposedMove.getEndPosition(),
+                                    ChessPiece.PieceType.QUEEN));
+                } else {
+                    facade.makeMove(auth.authToken(), gameInfo.gameID(), proposedMove);
+                }
+                display.successMessage("Move Sent");
+            } catch (ResponseException e) {
+                display.errorMessage("Move could not send to server... try again?");
             }
-            return "Move Sent";
-
-        } catch (ResponseException e) {
-            return "Move could not send to server... try again?";
         }
     }
 
 
 
-    private String handleHint(String[] params){
+    private void handleHint(String[] params){
         if(params.length < 2){
-            return "You must specify a piece's position to get move hints\n"
-                    + "i.e hint A1";
+            display.errorMessage("You must specify a piece's position to get move hints\n"
+                    + "i.e hint A1");
         } else if(params[1].length() != 2){
-            return "Chess positions should be rendered as <column letter><row number> such as A1";
+            display.errorMessage("Chess positions should be rendered as <column letter><row number> such as A1");
         }
 
         try{
             ChessGame game = gameInfo.game().rehydrate();
             return BoardRenderer.renderHint(gameInfo, auth.username(), game.validMoves(ChessPosition.fromString(params[1])));
         }catch(ArrayIndexOutOfBoundsException ex){
-            return ex.getMessage();
+            display.errorMessage(ex.getMessage());
         }
     }
 
-    private String handleReload(){
+    private void handleReload(){
         try{
             gameInfo = facade.getGame(auth.authToken(), gameInfo.gameID());
             return BoardRenderer.render(gameInfo, auth.username());
         } catch (ResponseException e) {
-            return "Game reload failed. Server unresponsive... try again?";
+            display.errorMessage("Game reload failed. Server unresponsive... try again?");
         }
     }
 
-    private String handleLeave(){
+    private void handleLeave(){
         try{
             facade.leave(auth.authToken(), gameInfo.gameID());
             state = GameState.AUTHORIZED;
-            return "Game left";
+            display.successMessage("Succesfully left game");
         } catch (ResponseException e) {
-            return "Leaving game failed. Server unresponsive... try again?";
+            display.errorMessage("Leaving game failed. Server unresponsive... try again?");
         }
     }
 
@@ -430,18 +426,18 @@ public class GameClient implements Observer, StateSupplier{
         return "Are you sure you want to resign? (yes/no):";
     }
 
-    private String confirmResign(String line){
+    private void confirmResign(String line){
         if(line.equalsIgnoreCase("yes") || line.equalsIgnoreCase("y")){
             try {
                 state = GameState.AUTHORIZED;
                 facade.resign(auth.authToken(), gameInfo.gameID());
-                return "Resigned game";
+                display.successMessage("Resigned game");
             } catch(ResponseException ex){
-                return "Failed to resign game: try again";
+                display.errorMessage("Failed to resign game: try again");
             }
         }else{
             state = GameState.IN_GAME;
-            return "Returning to game.";
+            display.successMessage("Returning to game.");
         }
     }
 
