@@ -70,8 +70,9 @@ public class GameClient implements Observer, StateSupplier{
     public void run() {
         state = GameState.UNAUTHORIZED;
         try (Scanner consoleIn = new Scanner(System.in, StandardCharsets.UTF_8)) {
+            display.welcomeMessage();
+
             while(!state.equals(GameState.EXIT)){
-                display.notGameInput();
                 String line = consoleIn.nextLine();
 
                 if(!line.isBlank()) {
@@ -97,7 +98,7 @@ public class GameClient implements Observer, StateSupplier{
 
         switch(lineOps[0]){
             case "exit" -> handleExit();
-            case "help" -> unauthOptions();
+            case "help" -> display.unauthOptions();
             case "login" -> handleLogin(lineOps);
             case "register" -> handleRegister(lineOps);
             default -> display.unrecognizedInputMessage();
@@ -109,7 +110,7 @@ public class GameClient implements Observer, StateSupplier{
 
         switch(lineOps[0]){
             case "exit" -> handleExit();
-            case "help" -> authedOptions();
+            case "help" -> display.authedOptions();
             case "logout" -> handleLogout();
             case "create" -> handleCreateGame(lineOps);
             case "list" -> handleListGame();
@@ -124,7 +125,7 @@ public class GameClient implements Observer, StateSupplier{
 
         switch(lineOps[0]){
             case "reload" -> handleReload();
-            case "help" -> gameOptions();
+            case "help" -> display.gameOptions();
             case "leave" -> handleLeave();
             case "move" -> handleMove(lineOps);
             case "resign" -> handleResign();
@@ -163,14 +164,6 @@ public class GameClient implements Observer, StateSupplier{
      *    /-/-/-/-/-/-/-/-/-/-/-/-/-  | Client Logic: pre-login |  -\-\-\-\-\-\-\-\-\-\-\-\-\-\
      *                                ---------------------------
      */
-
-    private String unauthOptions(){
-        return "ChessClient Options - currently not logged in.\n"
-                + "exit: exits the program\n"
-                + "register <username> <password> <email>: registers a new user\n"
-                + "login <username> <password>: logs into a previously registered account\n"
-                + "help: displays this text";
-    }
 
     private String handleExit(){
         String result = "";
@@ -231,16 +224,7 @@ public class GameClient implements Observer, StateSupplier{
      *                                ----------------------------
      */
 
-    private String authedOptions(){
-        return "ChessClient Options - logged in as "+ auth.username() +".\n"
-                + "exit: exits the program\n"
-                + "logout: log out\n"
-                + "create <game_name>: create a game\n"
-                + "list : list all the games\n"
-                + "play <game_id> <WHITE/BLACK>: join a game to play\n"
-                + "observe <game_id>: displays board of a game\n"
-                + "help: displays this text";
-    }
+
 
     private String handleLogout(){
         try{
@@ -374,15 +358,7 @@ public class GameClient implements Observer, StateSupplier{
      */
 
 
-    private String gameOptions(){
-        return "ChessClient Options - logged in as "+ auth.username() +".\n"
-                + "move <starting position> <end position>: executes a move and changes turn\n"
-                + "hint <starting position>: displays valid moves for a position\n"
-                + "reload: refreshes the chess board (good for troubleshooting).\n"
-                + "leave: exits the game and opens a spot\n"
-                + "resign: ends game, giving the victory to your opponent\n"
-                + "help: displays this text";
-    }
+
 
     private String handleMove(String[] params){
         if(params.length < 3){
