@@ -18,7 +18,10 @@ public class ConsoleRenderer {
 
 
     private void inputMessage(){
-        System.out.print("Last Notification:" + EscapeSequences.SET_TEXT_COLOR_BLUE + lastNotification
+
+        String message = lastNotification != null ? lastNotification : "No messages have been received";
+
+        System.out.print("Last Notification: " + EscapeSequences.SET_TEXT_COLOR_BLUE + message
                 + EscapeSequences.RESET_TEXT_COLOR
                 + "\n\n");
         String username = supplier.getUsername();
@@ -44,7 +47,8 @@ public class ConsoleRenderer {
                 |♔♕♗♘♖♙ Welcome to ChessClient ♟♜♞♝♛♚|
                 ---------------------------------------------
                 
-                            (type 'help' if needed)
+                            242m (type 'help' if needed) [39m
+                            
                 """);
 
         inputMessage();
