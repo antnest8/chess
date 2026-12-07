@@ -50,7 +50,7 @@ public class BoardRenderer {
 
     private static String[][] setBlankBoard(){
         String[][] board = {{EscapeSequences.RESET_BG_COLOR + EscapeSequences.SET_BG_COLOR_DARK_GREY + EscapeSequences.EMPTY,
-                " a ", " b ", " c ", " d ", " e ", " f ", " g ", " h ",
+                " a ", " b  ", " c ", " d  ", " e ", " f  ", " g ", " h  ",
                 EscapeSequences.EMPTY + EscapeSequences.SET_BG_COLOR_DARK_GREY  + EscapeSequences.RESET_BG_COLOR},
                 {EscapeSequences.RESET_BG_COLOR + numb(1), null, null, null, null, null, null, null, null, numb(1) + EscapeSequences.RESET_BG_COLOR},
                 {EscapeSequences.RESET_BG_COLOR + numb(2), null, null, null, null, null, null, null, null, numb(2) + EscapeSequences.RESET_BG_COLOR},
@@ -61,7 +61,7 @@ public class BoardRenderer {
                 {EscapeSequences.RESET_BG_COLOR + numb(7), null, null, null, null, null, null, null, null, numb(7) + EscapeSequences.RESET_BG_COLOR},
                 {EscapeSequences.RESET_BG_COLOR + numb(8), null, null, null, null, null, null, null, null, numb(8) + EscapeSequences.RESET_BG_COLOR},
                 {EscapeSequences.RESET_BG_COLOR + EscapeSequences.SET_BG_COLOR_DARK_GREY + EscapeSequences.EMPTY,
-                        " a ", " b ", " c ", " d ", " e ", " f ", " g ", " h ",
+                        " a ", " b  ", " c ", " d  ", " e ", " f  ", " g ", " h  ",
                         EscapeSequences.EMPTY + EscapeSequences.SET_BG_COLOR_DARK_GREY  + EscapeSequences.RESET_BG_COLOR}};;
         return board;
     }
@@ -132,7 +132,7 @@ public class BoardRenderer {
                     icon = EscapeSequences.EMPTY;
                 } else {
                     if (piece.getTeamColor() == ChessGame.TeamColor.WHITE) {
-                        foreground = EscapeSequences.SET_TEXT_COLOR_GREEN;
+                        foreground = EscapeSequences.SET_TEXT_COLOR_BLUE;
                     } else {
                         foreground = EscapeSequences.SET_TEXT_COLOR_RED;
                     }
