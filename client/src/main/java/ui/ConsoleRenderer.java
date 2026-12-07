@@ -12,6 +12,28 @@ public class ConsoleRenderer {
         this.supplier = supplier;
     }
 
+
+    private void inputMessage(){
+        System.out.print("Last Notification:" + EscapeSequences.SET_TEXT_COLOR_BLUE + lastNotification
+                + EscapeSequences.RESET_TEXT_COLOR
+                + "\n\n");
+        String username = supplier.getUsername();
+        String name = username != null ? username : "no user";
+        System.out.print("ChessClient" +  EscapeSequences.WHITE_PAWN +"(User: " + EscapeSequences.SET_TEXT_ITALIC + name + EscapeSequences.RESET_TEXT_ITALIC
+                + ") >>"
+        );
+    }
+
+    private void displayBoard(){
+        //TODO: implement
+    }
+
+    /*
+     *                                -------------------------
+     *    /-/-/-/-/-/-/-/-/-/-/-/-/-  | Auth/NoAuth functions |  -\-\-\-\-\-\-\-\-\-\-\-\-\-\
+     *                                -------------------------
+     */
+
     public void welcomeMessage(){
         System.out.print("""
                 ---------------------------------------------
@@ -23,6 +45,40 @@ public class ConsoleRenderer {
 
         inputMessage();
     }
+
+
+    public void errorMessage(String msg){
+        System.out.print(EscapeSequences.ERASE_SCREEN);
+
+        if(supplier.getState() == GameClient.GameState.IN_GAME){
+            displayBoard();
+        }
+
+        System.out.print(EscapeSequences.SET_TEXT_COLOR_RED + msg
+                + EscapeSequences.RESET_TEXT_COLOR
+                + "\n\n");
+        inputMessage();
+    }
+
+    public void successMessage(String msg){
+        System.out.print(EscapeSequences.ERASE_SCREEN);
+
+        if(supplier.getState() == GameClient.GameState.IN_GAME){
+            displayBoard();
+        }
+
+        System.out.print(EscapeSequences.SET_TEXT_COLOR_GREEN + msg
+                + EscapeSequences.RESET_TEXT_COLOR
+                + "\n\n");
+        inputMessage();
+    }
+
+
+    /*
+     *                                ----------------------
+     *    /-/-/-/-/-/-/-/-/-/-/-/-/-  |   Help functions   |  -\-\-\-\-\-\-\-\-\-\-\-\-\-\
+     *                                ----------------------
+     */
 
     public void unauthOptions(){
         System.out.print(EscapeSequences.ERASE_SCREEN);
@@ -38,6 +94,7 @@ public class ConsoleRenderer {
         );
         inputMessage();
     }
+
 
     public void authedOptions(){
         System.out.print(EscapeSequences.ERASE_SCREEN);
@@ -80,32 +137,10 @@ public class ConsoleRenderer {
         inputMessage();
     }
 
-    public void unrecognizedInputMessage(){
-        System.out.print(EscapeSequences.ERASE_SCREEN);
+    /*
+     *                                ----------------------
+     *    /-/-/-/-/-/-/-/-/-/-/-/-/-  |  Websocket methods |  -\-\-\-\-\-\-\-\-\-\-\-\-\-\
+     *                                ----------------------
+     */
 
-        if(supplier.getState() == GameClient.GameState.IN_GAME){
-            displayBoard();
-        }
-
-        System.out.print(EscapeSequences.SET_TEXT_COLOR_RED + "Unrecognized input. Type 'help' to see options."
-                + EscapeSequences.RESET_TEXT_COLOR
-                + "\n\n");
-        inputMessage();
-    }
-
-
-    private void inputMessage(){
-        System.out.print("Last Notification:" + EscapeSequences.SET_TEXT_COLOR_BLUE + lastNotification
-                + EscapeSequences.RESET_TEXT_COLOR
-                + "\n\n");
-        String username = supplier.getUsername();
-        String name = username != null ? username : "no user";
-        System.out.print("ChessClient" +  EscapeSequences.WHITE_PAWN +"(User: " + EscapeSequences.SET_TEXT_ITALIC + name + EscapeSequences.RESET_TEXT_ITALIC
-                + ") >>"
-        );
-    }
-
-    private void displayBoard(){
-        //TODO: implement
-    }
 }

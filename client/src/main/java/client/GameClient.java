@@ -10,7 +10,6 @@ import client.exceptions.*;
 import model.*;
 import ui.BoardRenderer;
 import ui.ConsoleRenderer;
-import ui.EscapeSequences;
 import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerLoadMessage;
 import websocket.messages.ServerMessage;
@@ -101,7 +100,7 @@ public class GameClient implements Observer, StateSupplier{
             case "help" -> display.unauthOptions();
             case "login" -> handleLogin(lineOps);
             case "register" -> handleRegister(lineOps);
-            default -> display.unrecognizedInputMessage();
+            default -> display.errorMessage("Unrecognized input. Type 'help' to see options.");
         };
     }
 
@@ -116,7 +115,7 @@ public class GameClient implements Observer, StateSupplier{
             case "list" -> handleListGame();
             case "play" -> handleJoinGame(lineOps);
             case "observe" -> handleObserveGame(lineOps);
-            default -> display.unrecognizedInputMessage();
+            default -> display.errorMessage("Unrecognized input. Type 'help' to see options.");
         };
     }
 
@@ -131,14 +130,14 @@ public class GameClient implements Observer, StateSupplier{
             case "resign" -> handleResign();
             case "hint" -> handleHint(lineOps);
             case "forceexit" -> handleExit(); //for debug mostly...
-            default -> display.unrecognizedInputMessage();
+            default -> display.errorMessage("Unrecognized input. Type 'help' to see options.");
         };
     }
 
 
     public void notify(ServerMessage message){
         if(!state.equals(GameState.IN_GAME) && !state.equals(GameState.RESIGN)){
-            System.out.println("WARNING! Recieving Websocket messages outside of game");
+            logger.warning("WARNING! Recieving Websocket messages outside of game");
         }else{
             switch(message.getServerMessageType()){
                 case ServerMessage.ServerMessageType.LOAD_GAME -> {
@@ -165,13 +164,12 @@ public class GameClient implements Observer, StateSupplier{
      *                                ---------------------------
      */
 
-    private String handleExit(){
-        String result = "";
+    private void handleExit(){
         if(!state.equals(GameState.UNAUTHORIZED)){ //this should be good enough
-            result += handleLogout() + "\n";
+            handleLogout();
         }
         state = GameState.EXIT;
-        return result + "Exiting ChessClient...";
+
     }
 
 
@@ -179,41 +177,43 @@ public class GameClient implements Observer, StateSupplier{
         state = GameState.EXIT;
     }
 
-    private String handleRegister(String[] lineOps){
+    private void handleRegister(String[] lineOps){
         try{
             if(lineOps.length < 4) {
-                return "Malformed request: Use 'register <username> <password> <email>'";
-            }
+                display.errorMessage("Malformed request: Use 'register <username> <password> <email>'");
+            }else {
 
-            auth = facade.register(new UserData(lineOps[1], lineOps[2], lineOps[3]));
-            state = GameState.AUTHORIZED;
-            return "Succesfully logged in. Try 'help' for new options.";
+                auth = facade.register(new UserData(lineOps[1], lineOps[2], lineOps[3]));
+                state = GameState.AUTHORIZED;
+                display.successMessage("Succesfully logged in. Try 'help' for new options.");
+            }
         } catch(NameTakenError e){
-            return "Username already taken. Try again";
+            display.errorMessage("Username already taken. Try again");
         } catch(ServerError e){
-            return "Unknown Server Error: Try again or check connection";
+            display.errorMessage("Unknown Server Error: Try again or check connection");
         } catch(ResponseException e){
             forceExit();
-            return "Fatal Client Error: exiting...";
+            display.errorMessage("Fatal Client Error: exiting...");
         }
     }
 
-    private String handleLogin(String[] lineOps){
+    private void handleLogin(String[] lineOps){
         try{
             if(lineOps.length < 3) {
-                return "Malformed request: Use 'login <username> <password>'";
-            }
+                display.errorMessage("Malformed request: Use 'login <username> <password>'");
+            }else {
 
-            auth = facade.login(new LoginAttempt(lineOps[1], lineOps[2]));
-            state = GameState.AUTHORIZED;
-            return "Succesfully logged in. Try 'help' for new options.";
+                auth = facade.login(new LoginAttempt(lineOps[1], lineOps[2]));
+                state = GameState.AUTHORIZED;
+                display.successMessage("Succesfully logged in. Try 'help' for new options.");
+            }
         } catch(UnauthorizedError e){
-            return "Login information incorrect. Try again";
+            display.errorMessage("Login information incorrect. Try again");
         } catch(ServerError e){
-            return "Unknown Server Error: Try again or check connection";
+            display.errorMessage("Unknown Server Error: Try again or check connection");
         } catch(ResponseException e){
             forceExit();
-            return "Fatal Client Error: exiting...";
+            display.errorMessage("Fatal Client Error: exiting...");
         }
     }
 
