@@ -9,6 +9,7 @@ import chess.ChessPosition;
 import client.exceptions.*;
 import model.*;
 import ui.BoardRenderer;
+import ui.ConsoleRenderer;
 import ui.EscapeSequences;
 import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerLoadMessage;
@@ -17,10 +18,11 @@ import websocket.messages.ServerNotificationMessage;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
+import java.util.logging.Logger;
 
-public class GameClient implements Observer{
+public class GameClient implements Observer, StateSupplier{
     //state
-    enum GameState {
+    public enum GameState {
         EXIT,
         UNAUTHORIZED,
         AUTHORIZED,
@@ -31,6 +33,9 @@ public class GameClient implements Observer{
     private AuthData auth = null;
     private GameData gameInfo = null;
     private String lastNotification;
+    private ConsoleRenderer display;
+
+    private Logger logger = Logger.getLogger(GameClient.class.getName());
 
     //attributes
     private final FullCommunicator facade;
@@ -39,6 +44,19 @@ public class GameClient implements Observer{
     public GameClient(FullCommunicator facade){
         this.facade = facade;
         facade.registerObserver(this);
+        display = new ConsoleRenderer(this);
+    }
+
+    public GameState getState(){
+        return state;
+    }
+
+    public String getUsername(){
+        if(auth == null){
+            return null;
+        }else{
+            return auth.username();
+        }
     }
 
 
@@ -53,18 +71,17 @@ public class GameClient implements Observer{
         state = GameState.UNAUTHORIZED;
         try (Scanner consoleIn = new Scanner(System.in, StandardCharsets.UTF_8)) {
             while(!state.equals(GameState.EXIT)){
-                System.out.print("ChessClient: "+ EscapeSequences.WHITE_PAWN + ">");
+                display.notGameInput();
                 String line = consoleIn.nextLine();
 
                 if(!line.isBlank()) {
-                    String response = switch(state){
+                    switch(state){
                         case GameState.UNAUTHORIZED -> handleUnauthorized(line);
                         case GameState.AUTHORIZED -> handleAuthorized(line);
                         case GameState.IN_GAME -> handleGame(line);
                         case GameState.RESIGN -> confirmResign(line);
-                        default -> "WARNING! Unintended State Achieved: " + state;
+                        default -> logger.warning("WARNING! Unintended State Achieved: " + state);
                     };
-                    System.out.println(response);
                 }
             }
         } catch (Exception e) {
@@ -75,22 +92,22 @@ public class GameClient implements Observer{
 
 
 
-    private String handleUnauthorized(String in){
+    private void handleUnauthorized(String in){
         String[] lineOps = in.split(" ");
 
-        return switch(lineOps[0]){
+        switch(lineOps[0]){
             case "exit" -> handleExit();
             case "help" -> unauthOptions();
             case "login" -> handleLogin(lineOps);
             case "register" -> handleRegister(lineOps);
-            default -> "Unrecognized input. Type 'help' to see options.";
+            default -> display.unrecognizedInputMessage();
         };
     }
 
-    private String handleAuthorized(String in){
+    private void handleAuthorized(String in){
         String[] lineOps = in.split(" ");
 
-        return switch(lineOps[0]){
+        switch(lineOps[0]){
             case "exit" -> handleExit();
             case "help" -> authedOptions();
             case "logout" -> handleLogout();
@@ -98,14 +115,14 @@ public class GameClient implements Observer{
             case "list" -> handleListGame();
             case "play" -> handleJoinGame(lineOps);
             case "observe" -> handleObserveGame(lineOps);
-            default -> "Unrecognized input. Type 'help' to see options.";
+            default -> display.unrecognizedInputMessage();
         };
     }
 
-    private String handleGame(String in){
+    private void handleGame(String in){
         String[] lineOps = in.split(" ");
 
-        return switch(lineOps[0]){
+        switch(lineOps[0]){
             case "reload" -> handleReload();
             case "help" -> gameOptions();
             case "leave" -> handleLeave();
@@ -113,7 +130,7 @@ public class GameClient implements Observer{
             case "resign" -> handleResign();
             case "hint" -> handleHint(lineOps);
             case "forceexit" -> handleExit(); //for debug mostly...
-            default -> "Unrecognized input. Type 'help' to see options.";
+            default -> display.unrecognizedInputMessage();
         };
     }
 
